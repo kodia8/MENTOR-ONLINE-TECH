@@ -87,27 +87,53 @@ async function createProject(event) {
   event.preventDefault();
   const button = $("#createProjectSubmit");
   const projectName = $("#projectName").value.trim();
-  if (!projectName) return;
-  button.disabled = true; button.textContent = "Creating...";
-  const projectType = $("#projectType").value;
-  const description = $("#projectDescription").value.trim();
-  const { data, error } = await supabase.from("projects").insert({
-    user_id: currentUser.id,
-    project_name: projectName,
-    project_type: projectType,
-    description,
-    status: "draft"
-  }).select("id,project_name,project_type,description,status,created_at").single();
-  button.disabled = false; button.textContent = "Create my project";
-  if (error) {
-    $("#dashboardNotice").textContent = "We could not create your project just now. Please try again or contact support.";
-    $("#dashboardNotice").classList.add("warning");
+  if (!projectName) {
+    $("#dashboardNotice").textContent = "Please enter a project name.";
     return;
   }
-  closeCreateModal();
-  $("#newProjectForm").reset();
-  await loadProjects();
-  await openProject(data);
+
+  button.disabled = true;
+  button.textContent = "Creating...";
+  $("#dashboardNotice").classList.remove("warning");
+  $("#dashboardNotice").textContent = "Creating your project...";
+
+  try {
+    const projectType = $("#projectType").value;
+    const description = $("#projectDescription").value.trim();
+    const { data, error } = await supabase.from("projects").insert({
+      user_id: currentUser.id,
+      project_name: projectName,
+      project_type: projectType,
+      description,
+      status: "draft"
+    }).select("id,project_name,project_type,description,status,created_at").single();
+
+    if (error) {
+      console.error("Project creation failed:", { code: error.code, message: error.message, details: error.details, hint: error.hint });
+      if (error.code === "42501" || /row-level security|permission denied/i.test(error.message || "")) {
+        $("#dashboardNotice").textContent = "Project creation is blocked by account permissions. The project-table permissions need the update supplied with this release.";
+      } else if (error.code === "23503") {
+        $("#dashboardNotice").textContent = "Your account setup is incomplete. Please sign out and sign in again, then retry. If it continues, contact support.";
+      } else {
+        $("#dashboardNotice").textContent = "Project creation failed: " + (error.message || "Please try again or contact support.");
+      }
+      $("#dashboardNotice").classList.add("warning");
+      return;
+    }
+
+    closeCreateModal();
+    $("#newProjectForm").reset();
+    $("#dashboardNotice").textContent = "Your project has been created. You can now start editing it.";
+    await loadProjects();
+    await openProject(data);
+  } catch (error) {
+    console.error("Unexpected project creation error:", error);
+    $("#dashboardNotice").textContent = "We could not complete the project request. Please refresh and try again.";
+    $("#dashboardNotice").classList.add("warning");
+  } finally {
+    button.disabled = false;
+    button.textContent = "Create my project";
+  }
 }
 
 async function loadDomainOrders() {

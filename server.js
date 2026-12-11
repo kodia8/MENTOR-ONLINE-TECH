@@ -39,6 +39,14 @@ app.get("/account", (_req, res) => {
   res.sendFile(path.join(__dirname, "public", "account.html"));
 });
 
+app.get("/dashboard", (_req, res) => {
+  res.sendFile(path.join(__dirname, "public", "dashboard.html"));
+});
+
+app.get("/mentor-control", (_req, res) => {
+  res.sendFile(path.join(__dirname, "public", "mentor-admin.html"));
+});
+
 app.post("/api/auth/register", (_req, res) => {
   res.status(503).json({ error: "Secure account registration is not enabled yet. No account or verification message was created." });
 });

@@ -36,6 +36,12 @@
       <button class="btn primary full" type="submit">Continue securely</button>
       <p class="form-foot">Use the email address you confirmed during registration.</p>
     </form>
+    <form id="resetForm" class="account-form hidden">
+      <h2>Set a new password</h2><p>Choose a new password for your account.</p>
+      <label for="newPassword">New password</label><div class="password-wrap"><input id="newPassword" type="password" autocomplete="new-password" minlength="12" required><button class="password-toggle" type="button" data-toggle="newPassword">Show</button></div>
+      <label for="newPasswordConfirm">Confirm new password</label><div class="password-wrap"><input id="newPasswordConfirm" type="password" autocomplete="new-password" minlength="12" required><button class="password-toggle" type="button" data-toggle="newPasswordConfirm">Show</button></div>
+      <button class="btn primary full" type="submit">Update password</button>
+    </form>
     <form id="registerForm" class="account-form hidden">
       <h2>Create your account</h2><p>Use an email address and mobile number you can access.</p>
       <label for="fullName">Full name</label><input id="fullName" name="fullName" type="text" autocomplete="name" placeholder="Your full name" required maxlength="100">

@@ -1,6 +1,7 @@
 const tabs = document.querySelectorAll(".account-tab");
 const loginForm = document.getElementById("loginForm");
 const registerForm = document.getElementById("registerForm");
+const resetForm = document.getElementById("resetForm");
 const notice = document.getElementById("notice");
 const params = new URLSearchParams(window.location.search);
 const plan = (params.get("plan") || "").toLowerCase();
@@ -10,6 +11,7 @@ let authReady = false;
 function showTab(tab) {
   loginForm.classList.toggle("hidden", tab !== "login");
   registerForm.classList.toggle("hidden", tab !== "register");
+  resetForm.classList.add("hidden");
   tabs.forEach(button => button.classList.toggle("active", button.dataset.tab === tab));
 }
 function showMessage(message, type = "info") {
@@ -75,6 +77,7 @@ async function initialiseAuth() {
   const { data, error } = await supabase.auth.getSession();
   if (error) throw error;
   authReady = true;
+  if (params.get("reset") === "1") { loginForm.classList.add("hidden"); registerForm.classList.add("hidden"); resetForm.classList.remove("hidden"); showMessage("Choose a new password to finish account recovery."); return; }
   if (data.session) { window.location.replace("/dashboard"); return; }
   if (params.get("confirmed") === "1") showMessage("Email confirmation received. You can now sign in.", "success");
   else showMessage("Account services are ready. Sign in or create an account. Email confirmation is required for new registrations.");
@@ -150,4 +153,23 @@ document.getElementById("resendConfirmation").addEventListener("click", async ()
 initialiseAuth().catch(error => {
   console.error("Account page initialisation failed:", error);
   showMessage(error.message || "Account services are unavailable. Please try again later or contact support.", "error");
+});
+
+resetForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!authReady) return showMessage("Account services are not ready yet.", "error");
+  const password = document.getElementById("newPassword").value;
+  const confirm = document.getElementById("newPasswordConfirm").value;
+  if (password.length < 12) return showMessage("Use at least 12 characters for your new password.", "error");
+  if (password !== confirm) return showMessage("The new passwords do not match.", "error");
+  const button = resetForm.querySelector('button[type="submit"]');
+  button.disabled = true; button.textContent = "Updating...";
+  try {
+    const { error } = await supabase.auth.updateUser({ password });
+    if (error) throw error;
+    showMessage("Your password has been updated. You can now sign in.", "success");
+    resetForm.classList.add("hidden"); showTab("login");
+    await supabase.auth.signOut();
+  } catch (error) { showMessage(error.message || "Could not update your password. Request a new recovery link.", "error"); }
+  finally { button.disabled = false; button.textContent = "Update password"; }
 });

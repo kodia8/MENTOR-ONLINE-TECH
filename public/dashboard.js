@@ -154,6 +154,9 @@ async function createProject(event) {
     $("#dashboardNotice").textContent = "Your project has been created. You can now start editing it.";
     await loadProjects();
     await openProject(data);
+    // Save the starter files immediately so a new project is recoverable
+    // even if the customer leaves before pressing Save.
+    await saveProjectFile();
   } catch (error) {
     console.error("Unexpected project creation error:", error);
     $("#dashboardNotice").textContent = "We could not complete the project request. Please refresh and try again.";
@@ -389,10 +392,25 @@ async function publishProject() {
   $("#publishedDetails").hidden = true;
   $("#publishedLink").textContent = "";
   try {
+    projectFiles[activeFile] = $("#htmlEditor").value;
+    if (!projectFiles.html.trim() || !/<html[\\s>]/i.test(projectFiles.html)) {
+      throw new Error("Your index.html needs a valid HTML document before it can be published.");
+    }
+    const totalBytes = new Blob([projectFiles.html, projectFiles.css, projectFiles.js]).size;
+    if (totalBytes > 5 * 1024 * 1024) {
+      throw new Error("This static-site release supports up to 5 MB across the three website files.");
+    }
     await uploadProjectFiles("published-sites");
     const result = supabase.storage.from("published-sites").getPublicUrl(activePath + "/index.html");
     const url = result.data && result.data.publicUrl;
     if (!url || !/^https:\/\//.test(url)) throw new Error("The public website URL could not be generated.");
+    // Verify that the uploaded entry page is publicly reachable before marking it live.
+    const liveCheck = await fetch(url, { method: "GET", cache: "no-store" });
+    if (!liveCheck.ok) throw new Error("The website files were uploaded, but the public page could not be opened (HTTP " + liveCheck.status + "). Check the published-sites bucket permissions and try again.");
+    const servedHtml = await liveCheck.text();
+    if (!servedHtml.trim() || !/<html[\\s>]/i.test(servedHtml)) {
+      throw new Error("The public URL responded, but did not return the expected HTML page.");
+    }
     const { data: updatedProject, error: updateError } = await supabase.from("projects")
       .update({ status: "published", published_url: url, published_at: new Date().toISOString() })
       .eq("id", activeProject.id).eq("user_id", currentUser.id)

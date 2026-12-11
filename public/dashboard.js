@@ -63,7 +63,7 @@ async function startDashboard() {
   $("#previewBtn").addEventListener("click", renderPreview);
   $("#saveProjectBtn").addEventListener("click", saveProjectFile);
   $("#publishProjectBtn").addEventListener("click", publishProject);
-  document.querySelectorAll(".code-tab").forEach(tab => tab.addEventListener("click", () => switchEditorFile(tab.dataset.file)));
+  document.querySelectorAll("[data-file]").forEach(tab => tab.addEventListener("click", () => switchEditorFile(tab.dataset.file)));
   $("#htmlEditor").addEventListener("input", () => { projectFiles[activeFile] = $("#htmlEditor").value; renderPreview(); });
   $("#domainRequestForm").addEventListener("submit", submitDomainRequest);
   $("#profileForm").addEventListener("submit", saveProfile);
@@ -344,7 +344,7 @@ function switchEditorFile(file) {
   $("#htmlEditor").value = projectFiles[file] || "";
   $("#activeFileLabel").textContent = file === "html" ? "index.html" : file === "css" ? "style.css" : "script.js";
   $("#htmlEditor").setAttribute("aria-label", file === "html" ? "HTML code editor" : file === "css" ? "CSS code editor" : "JavaScript code editor");
-  document.querySelectorAll(".code-tab").forEach(tab => tab.classList.toggle("active", tab.dataset.file === file));
+  document.querySelectorAll("[data-file]").forEach(tab => tab.classList.toggle("active", tab.dataset.file === file));
 }
 
 function renderPreview() {

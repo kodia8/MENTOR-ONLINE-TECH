@@ -14,20 +14,38 @@ app.get("/health", (_req, res) => {
   res.status(200).json({ status: "ok", service: "MENTOR ONLINE TECH" });
 });
 
+// Only the Supabase project URL and public anon/publishable key are sent to browsers.
+// Never return SUPABASE_SERVICE_ROLE_KEY or a Supabase secret key from this endpoint.
+app.get("/api/config", (_req, res) => {
+  const supabaseUrl = process.env.SUPABASE_URL;
+  const supabaseAnonKey = process.env.SUPABASE_ANON_KEY;
+
+  if (!supabaseUrl || !supabaseAnonKey) {
+    return res.status(503).json({
+      error: "Supabase public configuration is missing. Add SUPABASE_URL and SUPABASE_ANON_KEY in Render."
+    });
+  }
+
+  res.set("Cache-Control", "no-store");
+  return res.json({ supabaseUrl, supabaseAnonKey });
+});
+
 app.get("/api/platform", (_req, res) => {
+  const supabaseConfigured = Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_ANON_KEY);
+
   res.json({
     name: "MENTOR ONLINE TECH",
     currency: "KES",
     supportWhatsApp: process.env.SUPPORT_WHATSAPP || "254717219226",
     plans: [
       { id: "free", name: "Free", annualPrice: 0, storageGb: 1 },
-      { id: "starter", name: "Starter", annualPrice: 2500 },
-      { id: "business", name: "Business", annualPrice: 4500 },
-      { id: "pro", name: "Pro", annualPrice: 7500 }
+      { id: "starter", name: "Starter", annualPrice: 2500, storageGb: 5 },
+      { id: "business", name: "Business", annualPrice: 4500, storageGb: 15 },
+      { id: "pro", name: "Pro", annualPrice: 7500, storageGb: 30 }
     ],
     readiness: {
-      authentication: "not_configured",
-      emailSmsTwoStep: "not_configured",
+      authentication: supabaseConfigured ? "supabase_client_configured" : "not_configured",
+      emailSmsTwoStep: supabaseConfigured ? "email_confirmation_available_sms_pending_provider" : "not_configured",
       mpesa: "not_configured",
       domainRegistration: "manual_admin_workflow_not_configured",
       customerHosting: "not_configured"
@@ -47,22 +65,8 @@ app.get("/mentor-control", (_req, res) => {
   res.sendFile(path.join(__dirname, "public", "mentor-admin.html"));
 });
 
-app.post("/api/auth/register", (_req, res) => {
-  res.status(503).json({ error: "Secure account registration is not enabled yet. No account or verification message was created." });
-});
-
-app.post("/api/auth/login", (_req, res) => {
-  res.status(503).json({ error: "Secure login and email/SMS verification are not enabled yet." });
-});
-
-app.post("/api/auth/verify", (_req, res) => {
-  res.status(503).json({ error: "Verification is not enabled yet. No verification code was accepted." });
-});
-
-app.post("/api/auth/resend", (_req, res) => {
-  res.status(503).json({ error: "Verification message delivery is not configured yet." });
-});
-
+// Payments, domains and customer publishing remain deliberately disabled until
+// their trusted server-side integrations and verification callbacks are implemented.
 app.post("/api/payments/stk-push", (_req, res) => {
   res.status(503).json({ error: "M-Pesa payments are not configured yet. No payment has been taken." });
 });

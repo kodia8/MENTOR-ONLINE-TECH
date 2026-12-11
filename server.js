@@ -69,7 +69,11 @@ app.get("/api/platform", (_req, res) => {
   });
 });
 
-app.get("/terms", (_req, res) => res.sendFile(path.join(__dirname, "public", "terms.html")));\napp.get("/privacy", (_req, res) => res.sendFile(path.join(__dirname, "public", "privacy.html")));\napp.get("/404", (_req, res) => res.status(404).sendFile(path.join(__dirname, "public", "404.html")));\n\napp.get("/account", (_req, res) => {
+app.get("/terms", (_req, res) => res.sendFile(path.join(__dirname, "public", "terms.html")));
+app.get("/privacy", (_req, res) => res.sendFile(path.join(__dirname, "public", "privacy.html")));
+app.get("/404", (_req, res) => res.status(404).sendFile(path.join(__dirname, "public", "404.html")));
+
+app.get("/account", (_req, res) => {
   res.sendFile(path.join(__dirname, "public", "account.html"));
 });
 

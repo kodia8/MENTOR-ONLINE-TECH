@@ -18,20 +18,20 @@
     <span class="eyebrow">YOUR DIGITAL WORKSPACE</span>
     <h1>One account.<br><em>More possibilities.</em></h1>
     <p>Create your MENTOR account to prepare for managing websites, domains and digital projects in one place.</p>
-    <div class="security-note"><span class="security-symbol">02</span><div><strong>Two-step sign-in</strong><small>Account access will require both email and SMS verification.</small></div></div>
+    <div class="security-note"><span class="security-symbol">01</span><div><strong>Email confirmation</strong><small>New accounts must confirm their email address. SMS two-step verification will be added after an SMS provider is configured.</small></div></div>
   </section>
   <section class="account-card">
     <div class="account-tabs" role="tablist">
       <button class="account-tab active" type="button" data-tab="login">Sign in</button>
       <button class="account-tab" type="button" data-tab="register">Create account</button>
     </div>
-    <div id="notice" class="account-notice" role="status" aria-live="polite">Account services are being connected. This form will not collect or transmit passwords until secure authentication is enabled.</div>
+    <div id="notice" class="account-notice" role="status" aria-live="polite">Connecting to secure account services...</div>
     <form id="loginForm" class="account-form">
       <h2>Welcome back</h2><p>Sign in to your customer workspace.</p>
       <label for="loginEmail">Email address</label><input id="loginEmail" name="email" type="email" autocomplete="username" placeholder="you@example.com" required>
-      <label for="loginPassword">Password</label><input id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required minlength="8">
+      <label for="loginPassword">Password</label><input id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required minlength="12">
       <button class="btn primary full" type="submit">Continue securely</button>
-      <p class="form-foot">Forgot your password? <span>Password recovery will be available when accounts are activated.</span></p>
+      <p class="form-foot">Use the email address you confirmed during registration.</p>
     </form>
     <form id="registerForm" class="account-form hidden">
       <h2>Create your account</h2><p>Use an email address and mobile number you can access.</p>
@@ -39,24 +39,15 @@
       <label for="registerEmail">Email address</label><input id="registerEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
       <label for="phone">Mobile number</label><input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="+2547XXXXXXXX" required>
       <small class="field-help">Use your full international number, for example +2547XXXXXXXX.</small>
-      <label for="registerPassword">Create password</label><input id="registerPassword" name="password" type="password" autocomplete="new-password" placeholder="At least 12 characters recommended" required minlength="12">
+      <label for="registerPassword">Create password</label><input id="registerPassword" name="password" type="password" autocomplete="new-password" placeholder="At least 12 characters" required minlength="12">
       <label for="confirmPassword">Confirm password</label><input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" placeholder="Enter password again" required minlength="12">
       <label class="terms"><input type="checkbox" required> <span>I agree to the platform terms and privacy notice.</span></label>
       <button class="btn primary full" type="submit">Create account</button>
     </form>
-    <section id="verificationPanel" class="account-form hidden">
-      <span class="eyebrow">TWO-STEP VERIFICATION</span>
-      <h2>Verify it's you</h2>
-      <p>When authentication is activated, separate one-time codes will be sent to your registered email and mobile number.</p>
-      <label for="emailCode">Email verification code</label><input id="emailCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit email code">
-      <label for="smsCode">SMS verification code</label><input id="smsCode" inputmode="numeric" maxlength="6" placeholder="6-digit SMS code">
-      <button class="btn primary full" id="verifyButton" type="button" disabled>Verify both codes</button>
-      <p class="form-foot">Codes will expire and can only be used once. Resending will be subject to security limits.</p>
-    </section>
-    <p class="account-disclaimer">Preview only. Account creation, login and verification are not active until secure database and messaging providers are configured.</p>
+    <p class="account-disclaimer">Email registration and sign-in are connected to Supabase. SMS verification, payments, domain orders and hosting are not active yet.</p>
   </section>
 </main>
 <footer class="account-footer"><span>© <span id="year"></span> MENTOR ONLINE TECH</span><a href="https://wa.me/254717219226" target="_blank" rel="noopener">WhatsApp support</a></footer>
-<script src="/account.js"></script>
+<script type="module" src="/account.js"></script>
 </body>
 </html>

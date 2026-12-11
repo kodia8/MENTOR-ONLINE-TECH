@@ -44,3 +44,16 @@ This is a proposed gross margin calculation. Payment charges, taxes and operatin
 ## Security before launch
 
 Use a managed database, secure authentication, server-side authorization, verified payment callbacks, encrypted secrets, backups, monitoring, abuse controls and isolated per-customer runtimes. Never execute untrusted customer code directly inside the main web server process.
+
+
+## Customer and administrator previews
+
+- Customer account page: `/account`
+- Customer workspace preview: `/dashboard`
+- Separate admin control-centre preview: `/mentor-control`
+
+These are interface previews only. They are not protected account areas until authentication, database policies and server-side authorization are configured.
+
+## Full implementation plan
+
+See [PLATFORM-ROADMAP.md](./PLATFORM-ROADMAP.md) for the account security requirements, email/SMS two-step verification design, M-Pesa, domains, hosting architecture, admin modules and launch sequence.

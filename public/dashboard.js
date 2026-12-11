@@ -1,12 +1,9 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const $ = (selector) => document.querySelector(selector);
-const starterHtml = (name) => `<!doctype html>
-<html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(name)}</title>
-<style>body{font-family:Arial,sans-serif;margin:0;background:#f4f7fb;color:#17283d}header{background:#092b52;color:white;padding:48px 8%}main{max-width:900px;margin:45px auto;padding:0 20px}h1{font-size:clamp(30px,6vw,52px);margin:0 0 12px}p{line-height:1.7}a{display:inline-block;background:#1769a8;color:white;padding:12px 18px;text-decoration:none;border-radius:5px}</style></head>
-<body><header><h1>Welcome to ${escapeHtml(name)}</h1><p>Your new website starts here.</p></header><main><h2>Build something great</h2><p>Replace this text with your own content. You can edit the HTML in your MENTOR ONLINE TECH workspace.</p><a href="#contact">Get in touch</a><h2 id="contact">Contact</h2><p>Add your contact details here.</p></main></body></html>`;
-
+const starterHtml = (name) => '<!doctype html><n<html lang="en"><n<head><n<meta charset="utf-8"><n<meta name="viewport" content="width=device-width,initial-scale=1"><n<title>' + escapeHtml(name) + '</title><n<link rel="stylesheet" href="style.css"><n</head><n<body><n<header class="site-header"><nav><strong>' + escapeHtml(name) + '</strong><a href="#contact">Contact</a></nav></header><n<main class="hero"><n<p class="eyebrow">YOUR NEW WEBSITE</p><nh1>Build something amazing.</h1><np>This is your starter website. Change the HTML, CSS and JavaScript files to make it yours.</p><n<button id="helloButton" type="button">Test my website</button><np id="message" aria-live="polite"></p><n</main><n<footer id="contact">Add your contact information here.</footer><n<script src="script.js"></script><n</body><n</html>'.replace(/<n/g, "\n");
+const starterCss = '*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:#183047;background:#f4f7fb}.site-header{background:#092b52;color:#fff;padding:20px 7%}.site-header nav{display:flex;justify-content:space-between;align-items:center}.site-header a{color:#fff;text-decoration:none}.hero{max-width:850px;margin:12vh auto;padding:35px 24px;text-align:center}.eyebrow{color:#1769a8;font-weight:700;letter-spacing:.15em;font-size:12px}.hero h1{font-size:clamp(36px,7vw,68px);margin:15px 0}.hero p{line-height:1.8;color:#53677b}.hero button{background:#1769a8;color:#fff;border:0;border-radius:6px;padding:14px 22px;font-weight:700;cursor:pointer}footer{text-align:center;padding:28px;background:#092b52;color:#fff}';
+const starterJs = 'const button = document.querySelector("#helloButton");\nif (button) {\n button.addEventListener("click", () => { document.querySelector("#message").textContent = "Your JavaScript is working!"; });\n}\n';
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, (char) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[char]));
 }
@@ -15,6 +12,8 @@ let supabase;
 let currentUser;
 let activeProject;
 let activePath;
+let projectFiles = { html: '', css: '', js: '' };
+let activeFile = 'html';
 
 async function startDashboard() {
   const response = await fetch("/api/config", { cache: "no-store" });
@@ -41,6 +40,9 @@ async function startDashboard() {
   $("#backToProjects").addEventListener("click", closeBuilder);
   $("#previewBtn").addEventListener("click", renderPreview);
   $("#saveProjectBtn").addEventListener("click", saveProjectFile);
+  $("#publishProjectBtn").addEventListener("click", publishProject);
+  document.querySelectorAll(".code-tab").forEach(tab => tab.addEventListener("click", () => switchEditorFile(tab.dataset.file)));
+  $("#htmlEditor").addEventListener("input", () => { projectFiles[activeFile] = $("#htmlEditor").value; renderPreview(); });
   $("#domainRequestForm").addEventListener("submit", submitDomainRequest);
   $("#profileForm").addEventListener("submit", saveProfile);
   $("#refreshNotifications").addEventListener("click", loadNotifications);
@@ -300,46 +302,72 @@ async function loadNotifications() {
 
 async function openProject(project) {
   activeProject = project;
-  activePath = `${currentUser.id}/${project.id}/index.html`;
+  activePath = currentUser.id + "/" + project.id;
+  projectFiles = { html: starterHtml(project.project_name), css: starterCss, js: starterJs };
   $("#builderTitle").textContent = project.project_name;
-  $("#builder").hidden = false;
-  $("#projects").hidden = true;
+  $("#builder").hidden = false; $("#projects").hidden = true;
   $("#domains").hidden = true; $("#plan").hidden = true; $("#support").hidden = true;
-  $("#saveStatus").textContent = "Opening project files...";
-  $("#htmlEditor").value = starterHtml(project.project_name);
-  const { data, error } = await supabase.storage.from("customer-files").download(activePath);
-  if (!error && data) $("#htmlEditor").value = await data.text();
-  $("#saveStatus").textContent = error && error.message?.toLowerCase().includes("not found") ? "New project · starter page ready" : "Project ready to edit";
-  renderPreview();
-  window.location.hash = "builder";
+  $("#saveStatus").textContent = "Loading your project files...";
+  for (const file of [{key:"html",name:"index.html"},{key:"css",name:"style.css"},{key:"js",name:"script.js"}]) {
+    const result = await supabase.storage.from("customer-files").download(activePath + "/" + file.name);
+    if (!result.error && result.data) projectFiles[file.key] = await result.data.text();
+  }
+  switchEditorFile("html"); $("#saveStatus").textContent = "Project ready · HTML, CSS and JavaScript";
+  renderPreview(); window.location.hash = "builder";
+}
+
+function switchEditorFile(file) {
+  if (!["html","css","js"].includes(file)) return;
+  projectFiles[activeFile] = $("#htmlEditor").value; activeFile = file;
+  $("#htmlEditor").value = projectFiles[file] || "";
+  $("#activeFileLabel").textContent = file === "html" ? "index.html" : file === "css" ? "style.css" : "script.js";
+  $("#htmlEditor").setAttribute("aria-label", file === "html" ? "HTML code editor" : file === "css" ? "CSS code editor" : "JavaScript code editor");
+  document.querySelectorAll(".code-tab").forEach(tab => tab.classList.toggle("active", tab.dataset.file === file));
 }
 
 function renderPreview() {
-  $("#projectPreview").srcdoc = $("#htmlEditor").value;
+  projectFiles[activeFile] = $("#htmlEditor").value;
+  const doc = new DOMParser().parseFromString(projectFiles.html, "text/html");
+  const style = doc.createElement("style"); style.textContent = projectFiles.css; doc.head.append(style);
+  const script = doc.createElement("script"); script.textContent = projectFiles.js; doc.body.append(script);
+  $("#projectPreview").srcdoc = "<!doctype html>\n" + doc.documentElement.outerHTML;
+}
+
+async function uploadProjectFiles(bucket) {
+  projectFiles[activeFile] = $("#htmlEditor").value;
+  const files = [{name:"index.html",content:projectFiles.html,type:"text/html;charset=utf-8"},{name:"style.css",content:projectFiles.css,type:"text/css;charset=utf-8"},{name:"script.js",content:projectFiles.js,type:"text/javascript;charset=utf-8"}];
+  for (const file of files) {
+    const result = await supabase.storage.from(bucket).upload(activePath + "/" + file.name, new Blob([file.content], {type:file.type}), {contentType:file.type,upsert:true,cacheControl:"60"});
+    if (result.error) throw result.error;
+  }
 }
 
 async function saveProjectFile() {
   if (!activeProject) return;
-  const button = $("#saveProjectBtn");
-  button.disabled = true; button.textContent = "Saving...";
-  $("#saveStatus").textContent = "Saving your HTML file...";
-  const file = new Blob([$("#htmlEditor").value], { type: "text/html;charset=utf-8" });
-  const { error } = await supabase.storage.from("customer-files").upload(activePath, file, {
-    contentType: "text/html",
-    upsert: true,
-    cacheControl: "0"
-  });
-  button.disabled = false; button.textContent = "Save project";
-  if (error) {
-    $("#saveStatus").textContent = "We could not save your changes. Please try again or contact support.";
-    $("#dashboardNotice").textContent = "There was a problem saving your project. Please try again.";
-    $("#dashboardNotice").classList.add("warning");
-    return;
-  }
-  $("#saveStatus").textContent = "Saved successfully · private project file";
-  renderPreview();
+  const button = $("#saveProjectBtn"); button.disabled = true; button.textContent = "Saving...";
+  $("#saveStatus").textContent = "Saving HTML, CSS and JavaScript...";
+  try { await uploadProjectFiles("customer-files"); $("#saveStatus").textContent = "All three project files saved privately."; renderPreview(); }
+  catch (error) { console.error("Project save failed:", error); $("#saveStatus").textContent = "Save failed: " + (error.message || "Check project file permissions."); }
+  finally { button.disabled = false; button.textContent = "Save project"; }
 }
 
+async function publishProject() {
+  if (!activeProject) return;
+  const button = $("#publishProjectBtn"); button.disabled = true; button.textContent = "Publishing...";
+  $("#saveStatus").textContent = "Uploading your website files..."; $("#publishedLink").textContent = "";
+  try {
+    await uploadProjectFiles("published-sites");
+    const result = supabase.storage.from("published-sites").getPublicUrl(activePath + "/index.html");
+    const url = result.data && result.data.publicUrl;
+    if (!url) throw new Error("Could not generate the public website address.");
+    const link = document.createElement("a"); link.href = url; link.target = "_blank"; link.rel = "noopener"; link.textContent = "Open your published website";
+    $("#publishedLink").replaceChildren(link); $("#saveStatus").textContent = "Published successfully · your website is public.";
+    $("#dashboardNotice").classList.remove("warning"); $("#dashboardNotice").textContent = "Your website has been published. Use the public link in the editor to view it.";
+  } catch (error) {
+    console.error("Website publishing failed:", error); $("#saveStatus").textContent = "Publishing failed: " + (error.message || "Check publishing setup.");
+    $("#dashboardNotice").classList.add("warning"); $("#dashboardNotice").textContent = "Publishing setup is incomplete. Run SUPABASE-PUBLISHING-SETUP.sql in Supabase, then try again.";
+  } finally { button.disabled = false; button.textContent = "Publish website"; }
+}
 function closeBuilder() {
   $("#builder").hidden = true;
   $("#projects").hidden = false; $("#domains").hidden = false; $("#plan").hidden = false; $("#support").hidden = false;

@@ -63,6 +63,7 @@ async function startDashboard() {
   $("#previewBtn").addEventListener("click", renderPreview);
   $("#saveProjectBtn").addEventListener("click", saveProjectFile);
   $("#publishProjectBtn").addEventListener("click", publishProject);
+  $("#copyProjectDetails").addEventListener("click", copyProjectDetails);
   document.querySelectorAll("[data-file]").forEach(tab => tab.addEventListener("click", () => switchEditorFile(tab.dataset.file)));
   $("#htmlEditor").addEventListener("input", () => { projectFiles[activeFile] = $("#htmlEditor").value; renderPreview(); });
   $("#domainRequestForm").addEventListener("submit", submitDomainRequest);
@@ -77,7 +78,7 @@ function openCreateModal() { $("#newProjectModal").hidden = false; $("#projectNa
 function closeCreateModal() { $("#newProjectModal").hidden = true; }
 
 async function loadProjects() {
-  const { data, error } = await supabase.from("projects").select("id,project_name,project_type,description,status,created_at").eq("user_id", currentUser.id).order("created_at", { ascending: false });
+  const { data, error } = await supabase.from("projects").select("id,project_name,project_type,description,status,created_at,published_url").eq("user_id", currentUser.id).order("created_at", { ascending: false });
   if (error) {
     $("#projectsList").innerHTML = '<div class="empty-state compact"><h3>Could not load projects</h3><p id="projectLoadError"></p></div>';
     $("#projectLoadError").textContent = "Please refresh the page or contact support if this continues.";
@@ -100,10 +101,13 @@ async function loadProjects() {
     const type = document.createElement("span"); type.className = "preview-tag"; type.textContent = (project.project_type || "website").replace("-", " ").toUpperCase();
     const title = document.createElement("h3"); title.textContent = project.project_name;
     const description = document.createElement("p"); description.textContent = project.description || "Your website project.";
-    const status = document.createElement("small"); status.textContent = (project.status || "draft").toUpperCase() + " · NOT PUBLISHED";
+    const status = document.createElement("small"); status.textContent = (project.status || "draft").toUpperCase() + (project.published_url ? " · LIVE" : " · NOT PUBLISHED");
+    const projectId = document.createElement("small"); projectId.className = "project-card-id"; projectId.textContent = "PROJECT ID: " + project.id;
     const open = document.createElement("button"); open.className = "action-btn primary-action"; open.type = "button"; open.textContent = "Open builder";
     open.addEventListener("click", () => openProject(project));
-    card.append(type, title, description, status, open); list.append(card);
+    card.append(type, title, description, status, projectId);
+    if (project.published_url) { const live = document.createElement("a"); live.href = project.published_url; live.target = "_blank"; live.rel = "noopener"; live.className = "project-live-link"; live.textContent = "Open live website ↗"; card.append(live); }
+    card.append(open); list.append(card);
   });
 }
 
@@ -327,6 +331,9 @@ async function openProject(project) {
   activePath = currentUser.id + "/" + project.id;
   projectFiles = { html: starterHtml(project.project_name), css: starterCss, js: starterJs };
   $("#builderTitle").textContent = project.project_name;
+  $("#builderProjectId").textContent = project.id;
+  $("#publishedDetails").hidden = true;
+  $("#publishedLink").textContent = "";
   $("#builder").hidden = false; $("#projects").hidden = true;
   $("#domains").hidden = true; $("#plan").hidden = true; $("#support").hidden = true;
   $("#saveStatus").textContent = "Loading your project files...";
@@ -375,20 +382,51 @@ async function saveProjectFile() {
 
 async function publishProject() {
   if (!activeProject) return;
-  const button = $("#publishProjectBtn"); button.disabled = true; button.textContent = "Publishing...";
-  $("#saveStatus").textContent = "Uploading your website files..."; $("#publishedLink").textContent = "";
+  const button = $("#publishProjectBtn");
+  button.disabled = true;
+  button.textContent = "Publishing...";
+  $("#saveStatus").textContent = "Saving and uploading your website...";
+  $("#publishedDetails").hidden = true;
+  $("#publishedLink").textContent = "";
   try {
     await uploadProjectFiles("published-sites");
     const result = supabase.storage.from("published-sites").getPublicUrl(activePath + "/index.html");
     const url = result.data && result.data.publicUrl;
-    if (!url) throw new Error("Could not generate the public website address.");
-    const link = document.createElement("a"); link.href = url; link.target = "_blank"; link.rel = "noopener"; link.textContent = "Open your published website";
-    $("#publishedLink").replaceChildren(link); $("#saveStatus").textContent = "Published successfully · your website is public.";
-    $("#dashboardNotice").classList.remove("warning"); $("#dashboardNotice").textContent = "Your website has been published. Use the public link in the editor to view it.";
+    if (!url || !/^https:\/\//.test(url)) throw new Error("The public website URL could not be generated.");
+    const { data: updatedProject, error: updateError } = await supabase.from("projects")
+      .update({ status: "published", published_url: url, published_at: new Date().toISOString() })
+      .eq("id", activeProject.id).eq("user_id", currentUser.id)
+      .select("id,published_url,status").single();
+    if (updateError) throw new Error("Files uploaded, but publication could not be recorded. Run the latest project publishing SQL, then publish again. " + updateError.message);
+    if (!updatedProject || updatedProject.published_url !== url) throw new Error("The publication record could not be verified.");
+    activeProject = { ...activeProject, status: "published", published_url: url };
+    $("#publishedProjectId").textContent = activeProject.id;
+    const link = $("#publishedUrl"); link.href = url; link.textContent = url;
+    $("#publishedDetails").hidden = false;
+    $("#saveStatus").textContent = "Published and recorded · public website is online.";
+    $("#dashboardNotice").classList.remove("warning");
+    $("#dashboardNotice").textContent = "Your website has been uploaded and marked as published. Open the live URL to verify it.";
+    await loadProjects();
   } catch (error) {
-    console.error("Website publishing failed:", error); $("#saveStatus").textContent = "Publishing failed: " + (error.message || "Check publishing setup.");
-    $("#dashboardNotice").classList.add("warning"); $("#dashboardNotice").textContent = "Publishing setup is incomplete. Run SUPABASE-PUBLISHING-SETUP.sql in Supabase, then try again.";
-  } finally { button.disabled = false; button.textContent = "Publish website"; }
+    console.error("Website publishing failed:", error);
+    $("#saveStatus").textContent = "Publishing failed: " + (error.message || "Please check the setup.");
+    $("#dashboardNotice").classList.add("warning");
+    $("#dashboardNotice").textContent = error.message || "Publishing failed. Check the setup and try again.";
+  } finally {
+    button.disabled = false;
+    button.textContent = "Publish website ↗";
+  }
+}
+
+async function copyProjectDetails() {
+  if (!activeProject || !$("#publishedUrl").href) return;
+  const details = "Project ID: " + activeProject.id + "\nProject name: " + activeProject.project_name + "\nLive website: " + $("#publishedUrl").href;
+  try {
+    await navigator.clipboard.writeText(details);
+    $("#copyProjectDetails").textContent = "Copied!";
+  } catch (error) {
+    $("#publishedLink").textContent = "Clipboard unavailable. Select and copy the project ID and URL above.";
+  }
 }
 function closeBuilder() {
   $("#builder").hidden = true;

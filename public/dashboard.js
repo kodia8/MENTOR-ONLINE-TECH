@@ -1,50 +1,161 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
+const $ = (selector) => document.querySelector(selector);
+const starterHtml = (name) => `<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(name)}</title>
+<style>body{font-family:Arial,sans-serif;margin:0;background:#f4f7fb;color:#17283d}header{background:#092b52;color:white;padding:48px 8%}main{max-width:900px;margin:45px auto;padding:0 20px}h1{font-size:clamp(30px,6vw,52px);margin:0 0 12px}p{line-height:1.7}a{display:inline-block;background:#1769a8;color:white;padding:12px 18px;text-decoration:none;border-radius:5px}</style></head>
+<body><header><h1>Welcome to ${escapeHtml(name)}</h1><p>Your new website starts here.</p></header><main><h2>Build something great</h2><p>Replace this text with your own content. You can edit the HTML in your MENTOR ONLINE TECH workspace.</p><a href="#contact">Get in touch</a><h2 id="contact">Contact</h2><p>Add your contact details here.</p></main></body></html>`;
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (char) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[char]));
+}
+
+let supabase;
+let currentUser;
+let activeProject;
+let activePath;
+
 async function startDashboard() {
   const response = await fetch("/api/config", { cache: "no-store" });
-  if (!response.ok) {
-    window.location.replace("/account?setup=missing");
-    return;
-  }
-
+  if (!response.ok) throw new Error("Supabase configuration is missing. Please contact support.");
   const config = await response.json();
-  const supabase = createClient(config.supabaseUrl, config.supabaseAnonKey, {
+  supabase = createClient(config.supabaseUrl, config.supabaseAnonKey, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   });
-
   const { data, error } = await supabase.auth.getUser();
-  if (error || !data.user) {
+  if (error || !data.user) { window.location.replace("/account"); return; }
+  currentUser = data.user;
+  $(".workspace-head h1").textContent = `Welcome, ${currentUser.user_metadata?.full_name || currentUser.email || "Customer"}`;
+  $(".workspace-head p").textContent = currentUser.email || "Your customer workspace";
+  $("#signOutLink").addEventListener("click", async (event) => {
+    event.preventDefault();
+    await supabase.auth.signOut();
     window.location.replace("/account");
-    return;
-  }
-
-  const user = data.user;
-  const name = user.user_metadata?.full_name || user.email || "Customer";
-  const heading = document.querySelector(".workspace-head h1");
-  if (heading) heading.textContent = `Welcome, ${name}`;
-
-  const intro = document.querySelector(".workspace-head p");
-  if (intro) intro.textContent = user.email || "Your signed-in customer workspace.";
-
-  const notice = document.querySelector(".notice-box");
-  if (notice) {
-    notice.textContent = "Your account is connected to Supabase. Project creation, payments, domain ordering and publishing are still being built and are not active yet.";
-  }
-
-  const signInLink = document.querySelector('.side nav a[href="/account"]');
-  if (signInLink) {
-    signInLink.textContent = "Sign out";
-    signInLink.href = "#signout";
-    signInLink.addEventListener("click", async (event) => {
-      event.preventDefault();
-      await supabase.auth.signOut();
-      window.location.replace("/account");
-    });
-  }
-
+  });
+  $("#newProjectBtn").addEventListener("click", openCreateModal);
+  $("#closeProjectModal").addEventListener("click", closeCreateModal);
+  $("#newProjectModal").addEventListener("click", (event) => { if (event.target.id === "newProjectModal") closeCreateModal(); });
+  $("#newProjectForm").addEventListener("submit", createProject);
+  $("#backToProjects").addEventListener("click", closeBuilder);
+  $("#previewBtn").addEventListener("click", renderPreview);
+  $("#saveProjectBtn").addEventListener("click", saveProjectFile);
+  await loadProjects();
+  $("#dashboardNotice").textContent = "Your account is connected. Create a project to start editing a starter website. Publishing and paid upgrades are not active yet.";
   document.body.style.visibility = "visible";
 }
 
-startDashboard().catch(() => {
-  window.location.replace("/account?setup=error");
+function openCreateModal() { $("#newProjectModal").hidden = false; $("#projectName").focus(); }
+function closeCreateModal() { $("#newProjectModal").hidden = true; }
+
+async function loadProjects() {
+  const { data, error } = await supabase.from("projects").select("id,project_name,project_type,description,status,created_at").eq("user_id", currentUser.id).order("created_at", { ascending: false });
+  if (error) {
+    $("#projectsList").innerHTML = '<div class="empty-state compact"><h3>Could not load projects</h3><p id="projectLoadError"></p></div>';
+    $("#projectLoadError").textContent = error.message;
+    return;
+  }
+  const projects = data || [];
+  $("#projectCount").textContent = projects.length;
+  $("#publishedCount").textContent = projects.filter(project => project.status === "published").length;
+  const list = $("#projectsList");
+  list.replaceChildren();
+  if (!projects.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty-state compact";
+    const title = document.createElement("h3"); title.textContent = "Your first project starts here";
+    const copy = document.createElement("p"); copy.textContent = "Create a website, portfolio or landing page, then edit its starter HTML in your workspace.";
+    empty.append(title, copy); list.append(empty); return;
+  }
+  projects.forEach(project => {
+    const card = document.createElement("article"); card.className = "project-card";
+    const type = document.createElement("span"); type.className = "preview-tag"; type.textContent = (project.project_type || "website").replace("-", " ").toUpperCase();
+    const title = document.createElement("h3"); title.textContent = project.project_name;
+    const description = document.createElement("p"); description.textContent = project.description || "Your website project.";
+    const status = document.createElement("small"); status.textContent = (project.status || "draft").toUpperCase() + " · NOT PUBLISHED";
+    const open = document.createElement("button"); open.className = "action-btn primary-action"; open.type = "button"; open.textContent = "Open builder";
+    open.addEventListener("click", () => openProject(project));
+    card.append(type, title, description, status, open); list.append(card);
+  });
+}
+
+async function createProject(event) {
+  event.preventDefault();
+  const button = $("#createProjectSubmit");
+  const projectName = $("#projectName").value.trim();
+  if (!projectName) return;
+  button.disabled = true; button.textContent = "Creating...";
+  const projectType = $("#projectType").value;
+  const description = $("#projectDescription").value.trim();
+  const { data, error } = await supabase.from("projects").insert({
+    user_id: currentUser.id,
+    project_name: projectName,
+    project_type: projectType,
+    description,
+    status: "draft"
+  }).select("id,project_name,project_type,description,status,created_at").single();
+  button.disabled = false; button.textContent = "Create my project";
+  if (error) {
+    $("#dashboardNotice").textContent = "Project creation failed: " + error.message;
+    $("#dashboardNotice").classList.add("warning");
+    return;
+  }
+  closeCreateModal();
+  $("#newProjectForm").reset();
+  await loadProjects();
+  await openProject(data);
+}
+
+async function openProject(project) {
+  activeProject = project;
+  activePath = `${currentUser.id}/${project.id}/index.html`;
+  $("#builderTitle").textContent = project.project_name;
+  $("#builder").hidden = false;
+  $("#projects").hidden = true;
+  $("#domains").hidden = true; $("#plan").hidden = true; $("#support").hidden = true;
+  $("#saveStatus").textContent = "Opening project files...";
+  $("#htmlEditor").value = starterHtml(project.project_name);
+  const { data, error } = await supabase.storage.from("customer-files").download(activePath);
+  if (!error && data) $("#htmlEditor").value = await data.text();
+  $("#saveStatus").textContent = error && error.message?.toLowerCase().includes("not found") ? "New project · starter page ready" : "Project ready to edit";
+  renderPreview();
+  window.location.hash = "builder";
+}
+
+function renderPreview() {
+  $("#projectPreview").srcdoc = $("#htmlEditor").value;
+}
+
+async function saveProjectFile() {
+  if (!activeProject) return;
+  const button = $("#saveProjectBtn");
+  button.disabled = true; button.textContent = "Saving...";
+  $("#saveStatus").textContent = "Saving your HTML file...";
+  const file = new Blob([$("#htmlEditor").value], { type: "text/html;charset=utf-8" });
+  const { error } = await supabase.storage.from("customer-files").upload(activePath, file, {
+    contentType: "text/html",
+    upsert: true,
+    cacheControl: "0"
+  });
+  button.disabled = false; button.textContent = "Save project";
+  if (error) {
+    $("#saveStatus").textContent = "Could not save: " + error.message;
+    $("#dashboardNotice").textContent = "File storage needs attention. Check the customer-files bucket and its user-folder policies in Supabase.";
+    $("#dashboardNotice").classList.add("warning");
+    return;
+  }
+  $("#saveStatus").textContent = "Saved successfully · private project file";
+  renderPreview();
+}
+
+function closeBuilder() {
+  $("#builder").hidden = true;
+  $("#projects").hidden = false; $("#domains").hidden = false; $("#plan").hidden = false; $("#support").hidden = false;
+  activeProject = null; window.location.hash = "projects";
+}
+
+startDashboard().catch((error) => {
+  $("#dashboardNotice").textContent = error.message || "Could not load your workspace. Please refresh.";
+  $("#dashboardNotice").classList.add("warning");
+  document.body.style.visibility = "visible";
 });

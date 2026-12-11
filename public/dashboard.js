@@ -40,8 +40,9 @@ async function startDashboard() {
   $("#backToProjects").addEventListener("click", closeBuilder);
   $("#previewBtn").addEventListener("click", renderPreview);
   $("#saveProjectBtn").addEventListener("click", saveProjectFile);
-  await loadProjects();
-  $("#dashboardNotice").textContent = "Your account is connected. Create a project to start editing a starter website. Publishing and paid upgrades are not active yet.";
+  $("#domainRequestForm").addEventListener("submit", submitDomainRequest);
+  await Promise.all([loadProjects(), loadDomainOrders()]);
+  $("#dashboardNotice").textContent = "Your account is connected. You can create projects and submit domain requests. Domain availability checks, payment and registration are still pending.";
   document.body.style.visibility = "visible";
 }
 
@@ -104,6 +105,76 @@ async function createProject(event) {
   $("#newProjectForm").reset();
   await loadProjects();
   await openProject(data);
+}
+
+async function loadDomainOrders() {
+  const { data, error } = await supabase.from("domain_orders")
+    .select("id,domain_name,status,created_at")
+    .eq("user_id", currentUser.id)
+    .order("created_at", { ascending: false });
+  const list = $("#domainOrdersList");
+  list.replaceChildren();
+  if (error) {
+    const message = document.createElement("p");
+    message.className = "small-muted";
+    message.textContent = "Your domain request list could not load yet. " + error.message;
+    list.append(message);
+    return;
+  }
+  const orders = data || [];
+  $("#domainCount").textContent = orders.length;
+  if (!orders.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty-state compact";
+    empty.textContent = "You have not submitted a domain request yet.";
+    list.append(empty);
+    return;
+  }
+  orders.forEach(order => {
+    const card = document.createElement("article");
+    card.className = "project-card";
+    const name = document.createElement("h3");
+    name.textContent = order.domain_name;
+    const status = document.createElement("p");
+    status.textContent = "Status: " + String(order.status || "pending_payment").replaceAll("_", " ").toUpperCase();
+    const date = document.createElement("small");
+    date.textContent = order.created_at ? new Date(order.created_at).toLocaleDateString() : "Date not available";
+    card.append(name, status, date);
+    list.append(card);
+  });
+}
+
+function normalizeDomain(value) {
+  return value.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/$/, "");
+}
+
+async function submitDomainRequest(event) {
+  event.preventDefault();
+  const button = $("#domainRequestBtn");
+  const message = $("#domainRequestMessage");
+  const domainName = normalizeDomain($("#domainName").value);
+  const valid = /^(?=.{4,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(domainName);
+  if (!valid) {
+    message.textContent = "Enter a valid domain, for example yourbusiness.com.";
+    return;
+  }
+  button.disabled = true;
+  button.textContent = "Submitting...";
+  message.textContent = "";
+  const { error } = await supabase.from("domain_orders").insert({
+    user_id: currentUser.id,
+    domain_name: domainName,
+    status: "pending_payment"
+  });
+  button.disabled = false;
+  button.textContent = "Request this domain";
+  if (error) {
+    message.textContent = "The request was not saved. Please contact support or try again later. " + error.message;
+    return;
+  }
+  $("#domainRequestForm").reset();
+  message.textContent = "Your domain request has been submitted. It is not yet checked, paid for or registered. The admin must confirm availability and price.";
+  await loadDomainOrders();
 }
 
 async function openProject(project) {

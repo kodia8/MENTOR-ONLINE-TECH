@@ -26,11 +26,33 @@ app.get("/api/platform", (_req, res) => {
       { id: "pro", name: "Pro", annualPrice: 7500 }
     ],
     readiness: {
+      authentication: "not_configured",
+      emailSmsTwoStep: "not_configured",
       mpesa: "not_configured",
       domainRegistration: "manual_admin_workflow_not_configured",
       customerHosting: "not_configured"
     }
   });
+});
+
+app.get("/account", (_req, res) => {
+  res.sendFile(path.join(__dirname, "public", "account.html"));
+});
+
+app.post("/api/auth/register", (_req, res) => {
+  res.status(503).json({ error: "Secure account registration is not enabled yet. No account or verification message was created." });
+});
+
+app.post("/api/auth/login", (_req, res) => {
+  res.status(503).json({ error: "Secure login and email/SMS verification are not enabled yet." });
+});
+
+app.post("/api/auth/verify", (_req, res) => {
+  res.status(503).json({ error: "Verification is not enabled yet. No verification code was accepted." });
+});
+
+app.post("/api/auth/resend", (_req, res) => {
+  res.status(503).json({ error: "Verification message delivery is not configured yet." });
 });
 
 app.post("/api/payments/stk-push", (_req, res) => {
@@ -47,7 +69,7 @@ app.post("/api/projects/publish", (_req, res) => {
 
 app.use(express.static(path.join(__dirname, "public")));
 
-app.get("*", (req, res) => {
+app.get("*", (_req, res) => {
   res.sendFile(path.join(__dirname, "public", "index.html"));
 });
 

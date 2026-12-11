@@ -6,6 +6,37 @@ const path = require("path");
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// Render runs behind a trusted proxy. This lets Express use the client IP for rate limiting.
+app.set("trust proxy", 1);
+app.disable("x-powered-by");
+
+// In-memory protection for this single service instance. Multi-instance deployments
+// should use a shared rate-limit store such as Redis.
+const rateBuckets = new Map();
+function rateLimit({ windowMs = 15 * 60 * 1000, max = 120, message = "Too many requests. Please wait and try again." } = {}) {
+  return (req, res, next) => {
+    const now = Date.now();
+    const key = req.ip || req.socket.remoteAddress || "unknown";
+    let bucket = rateBuckets.get(key);
+    if (!bucket || now >= bucket.resetAt) bucket = { count: 0, resetAt: now + windowMs };
+    bucket.count += 1;
+    rateBuckets.set(key, bucket);
+    if (rateBuckets.size > 10000) {
+      for (const [ip, item] of rateBuckets) if (now >= item.resetAt) rateBuckets.delete(ip);
+    }
+    res.set("RateLimit-Limit", String(max));
+    res.set("RateLimit-Remaining", String(Math.max(0, max - bucket.count)));
+    res.set("RateLimit-Reset", String(Math.ceil(bucket.resetAt / 1000)));
+    if (bucket.count > max) {
+      res.set("Retry-After", String(Math.max(1, Math.ceil((bucket.resetAt - now) / 1000))));
+      return res.status(429).json({ error: message });
+    }
+    next();
+  };
+}
+
+app.use("/api", rateLimit({ max: 120 }));
+
 app.use(helmet({
   contentSecurityPolicy: {
     directives: {
@@ -23,8 +54,15 @@ app.use(helmet({
     }
   }
 }));
-app.use(express.json({ limit: "1mb" }));
-app.use(express.urlencoded({ extended: false }));
+app.use(express.json({ limit: "256kb", strict: true }));
+app.use(express.urlencoded({ extended: false, limit: "10kb", parameterLimit: 30 }));
+app.use((req, res, next) => {
+  if (req.path.startsWith("/api/")) {
+    res.set("Cache-Control", "no-store");
+    res.set("Pragma", "no-cache");
+  }
+  next();
+});
 
 app.get("/health", (_req, res) => {
   res.status(200).json({ status: "ok", service: "MENTOR ONLINE TECH" });
@@ -32,7 +70,7 @@ app.get("/health", (_req, res) => {
 
 // Only the Supabase project URL and public anon/publishable key are sent to browsers.
 // Never return SUPABASE_SERVICE_ROLE_KEY or a Supabase secret key from this endpoint.
-app.get("/api/config", (_req, res) => {
+app.get("/api/config", rateLimit({ max: 30, message: "Configuration requests are temporarily limited. Please wait and try again." }), (_req, res) => {
   const supabaseUrl = process.env.SUPABASE_URL;
   const supabaseAnonKey = process.env.SUPABASE_ANON_KEY;
 

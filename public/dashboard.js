@@ -27,7 +27,8 @@ async function startDashboard() {
   if (error || !data.user) { window.location.replace("/account"); return; }
   currentUser = data.user;
   $(".workspace-head h1").textContent = `Welcome, ${currentUser.user_metadata?.full_name || currentUser.email || "Customer"}`;
-  $(".workspace-head p").textContent = currentUser.email || "Your customer workspace";
+  $(".workspace-head p").textContent = "Your websites, domains and account details in one place.";
+  $("#profileEmail").value = currentUser.email || "";
   $("#signOutLink").addEventListener("click", async (event) => {
     event.preventDefault();
     await supabase.auth.signOut();
@@ -41,8 +42,10 @@ async function startDashboard() {
   $("#previewBtn").addEventListener("click", renderPreview);
   $("#saveProjectBtn").addEventListener("click", saveProjectFile);
   $("#domainRequestForm").addEventListener("submit", submitDomainRequest);
-  await Promise.all([loadProjects(), loadDomainOrders()]);
-  $("#dashboardNotice").textContent = "Your account is connected. You can create projects and submit domain requests. Domain availability checks, payment and registration are still pending.";
+  $("#profileForm").addEventListener("submit", saveProfile);
+  $("#refreshNotifications").addEventListener("click", loadNotifications);
+  await Promise.all([loadProjects(), loadDomainOrders(), loadProfile(), loadNotifications()]);
+  $("#dashboardNotice").textContent = "Welcome! Your workspace is ready. You can manage your projects, domain requests and account details here.";
   document.body.style.visibility = "visible";
 }
 
@@ -53,7 +56,7 @@ async function loadProjects() {
   const { data, error } = await supabase.from("projects").select("id,project_name,project_type,description,status,created_at").eq("user_id", currentUser.id).order("created_at", { ascending: false });
   if (error) {
     $("#projectsList").innerHTML = '<div class="empty-state compact"><h3>Could not load projects</h3><p id="projectLoadError"></p></div>';
-    $("#projectLoadError").textContent = error.message;
+    $("#projectLoadError").textContent = "Please refresh the page or contact support if this continues.";
     return;
   }
   const projects = data || [];
@@ -97,7 +100,7 @@ async function createProject(event) {
   }).select("id,project_name,project_type,description,status,created_at").single();
   button.disabled = false; button.textContent = "Create my project";
   if (error) {
-    $("#dashboardNotice").textContent = "Project creation failed: " + error.message;
+    $("#dashboardNotice").textContent = "We could not create your project just now. Please try again or contact support.";
     $("#dashboardNotice").classList.add("warning");
     return;
   }
@@ -117,7 +120,7 @@ async function loadDomainOrders() {
   if (error) {
     const message = document.createElement("p");
     message.className = "small-muted";
-    message.textContent = "Your domain request list could not load yet. " + error.message;
+    message.textContent = "Your requests are temporarily unavailable. Please refresh the page.";
     list.append(message);
     return;
   }
@@ -169,12 +172,105 @@ async function submitDomainRequest(event) {
   button.disabled = false;
   button.textContent = "Request this domain";
   if (error) {
-    message.textContent = "The request was not saved. Please contact support or try again later. " + error.message;
+    message.textContent = "We could not submit your request just now. Please try again or contact support.";
     return;
   }
   $("#domainRequestForm").reset();
-  message.textContent = "Your domain request has been submitted. It is not yet checked, paid for or registered. The admin must confirm availability and price.";
+  message.textContent = "Your request has been received. Our team will review it and contact you with the next steps.";
   await loadDomainOrders();
+}
+
+
+async function loadProfile() {
+  const { data, error } = await supabase.from("profiles")
+    .select("full_name,phone")
+    .eq("id", currentUser.id)
+    .maybeSingle();
+  if (error) {
+    $("#profileMessage").textContent = "Your profile details are temporarily unavailable.";
+    $("#profileName").value = currentUser.user_metadata?.full_name || "";
+    return;
+  }
+  $("#profileName").value = data?.full_name || currentUser.user_metadata?.full_name || "";
+  $("#profilePhone").value = data?.phone || "";
+}
+
+async function saveProfile(event) {
+  event.preventDefault();
+  const button = $("#saveProfileBtn");
+  const message = $("#profileMessage");
+  button.disabled = true;
+  button.textContent = "Saving...";
+  const full_name = $("#profileName").value.trim();
+  const phone = $("#profilePhone").value.trim();
+  const { error } = await supabase.from("profiles").upsert({
+    id: currentUser.id,
+    full_name,
+    phone,
+    updated_at: new Date().toISOString()
+  }, { onConflict: "id" });
+  button.disabled = false;
+  button.textContent = "Save profile";
+  if (error) {
+    message.textContent = "We could not save your profile. Please try again or contact support.";
+    return;
+  }
+  message.textContent = "Your profile has been updated.";
+  $(".workspace-head h1").textContent = "Welcome, " + full_name;
+}
+
+async function loadNotifications() {
+  const list = $("#notificationsList");
+  list.replaceChildren();
+  const { data, error } = await supabase.from("notifications")
+    .select("id,title,message,type,is_read,created_at")
+    .eq("user_id", currentUser.id)
+    .order("created_at", { ascending: false })
+    .limit(30);
+  if (error) {
+    const note = document.createElement("p");
+    note.className = "small-muted";
+    note.textContent = "Your updates are temporarily unavailable.";
+    list.append(note);
+    return;
+  }
+  const notifications = data || [];
+  if (!notifications.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty-state compact";
+    empty.textContent = "You do not have any new updates.";
+    list.append(empty);
+    return;
+  }
+  notifications.forEach(item => {
+    const card = document.createElement("article");
+    card.className = "project-card";
+    const title = document.createElement("h3");
+    title.textContent = item.title || "MENTOR update";
+    const message = document.createElement("p");
+    message.textContent = item.message || "";
+    const date = document.createElement("small");
+    date.textContent = item.created_at ? new Date(item.created_at).toLocaleString() : "";
+    card.append(title, message, date);
+    if (!item.is_read) {
+      const mark = document.createElement("button");
+      mark.type = "button";
+      mark.className = "action-btn";
+      mark.textContent = "Mark as read";
+      mark.addEventListener("click", async () => {
+        const { error: updateError } = await supabase.from("notifications")
+          .update({ is_read: true })
+          .eq("id", item.id)
+          .eq("user_id", currentUser.id);
+        if (!updateError) {
+          mark.remove();
+          card.style.opacity = "0.7";
+        }
+      });
+      card.append(mark);
+    }
+    list.append(card);
+  });
 }
 
 async function openProject(project) {
@@ -210,8 +306,8 @@ async function saveProjectFile() {
   });
   button.disabled = false; button.textContent = "Save project";
   if (error) {
-    $("#saveStatus").textContent = "Could not save: " + error.message;
-    $("#dashboardNotice").textContent = "File storage needs attention. Check the customer-files bucket and its user-folder policies in Supabase.";
+    $("#saveStatus").textContent = "We could not save your changes. Please try again or contact support.";
+    $("#dashboardNotice").textContent = "There was a problem saving your project. Please try again.";
     $("#dashboardNotice").classList.add("warning");
     return;
   }

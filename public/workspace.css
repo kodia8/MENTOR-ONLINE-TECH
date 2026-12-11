@@ -96,3 +96,26 @@
   .ide-actions .action-btn{min-width:0;padding:10px 8px;font-size:10px}
   .editor-footer{font-size:8px}
 }
+
+
+/* GitHub-style source editor */
+.CodeMirror{height:530px;background:#0b121c!important;color:#d5e3f1;font:12px/1.7 Consolas,Monaco,monospace;padding:8px 0}
+.CodeMirror-gutters{background:#0d1723!important;border-right:1px solid #293848!important}
+.CodeMirror-linenumber{color:#62778d!important;padding:0 10px}
+.CodeMirror-cursor{border-left:2px solid #8ed0ff!important}
+.CodeMirror-selected,.CodeMirror-focused .CodeMirror-selected{background:#244765!important}
+.CodeMirror-scroll{min-height:530px}
+.editor-statusbar{display:flex;justify-content:space-between;gap:12px;padding:8px 12px;background:#0d1723;border-top:1px solid #293848;color:#7e93a8;font-size:9px}
+.deployment-console{margin:0 0 15px;padding:14px;background:#090f17;border:1px solid #2b3d50;border-radius:8px;color:#dce7f2}
+.deployment-console[hidden]{display:none}
+.deployment-console-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.deployment-console-head strong{display:block;font-size:10px;letter-spacing:.14em;color:#dce9f5}
+.deployment-console-head small{display:block;margin-top:5px;color:#8ca2b8;font-size:10px}
+.deployment-progress{height:4px;background:#1c2b3a;border-radius:8px;overflow:hidden;margin-bottom:12px}
+.deployment-progress span{display:block;width:0;height:100%;background:#36a6e8;transition:width .25s ease}
+.deployment-log-output{height:190px;overflow:auto;background:#050a10;border:1px solid #1c2b3a;border-radius:5px;padding:10px;font:11px/1.65 Consolas,Monaco,monospace}
+.deployment-log-line{display:flex;gap:12px;overflow-wrap:anywhere;white-space:pre-wrap;color:#b7c6d5}
+.deployment-log-line time{flex:0 0 78px;color:#62788e}
+.deployment-log-line.success span{color:#83d6a5}
+.deployment-log-line.error span{color:#ff9b91}
+@media(max-width:650px){.CodeMirror{height:360px}.CodeMirror-scroll{min-height:360px}.deployment-log-output{height:170px;font-size:10px}.editor-statusbar{font-size:8px}}

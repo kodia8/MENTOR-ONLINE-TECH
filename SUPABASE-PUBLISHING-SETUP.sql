@@ -51,3 +51,18 @@ using (
   bucket_id = 'published-sites'
   and (storage.foldername(name))[1] = auth.uid()::text
 );
+
+
+-- Store the publication address and timestamp on each project.
+alter table public.projects
+  add column if not exists published_url text,
+  add column if not exists published_at timestamptz;
+
+-- Allow signed-in customers to update only their own project publication status.
+drop policy if exists "Customers update own project publication" on public.projects;
+create policy "Customers update own project publication"
+on public.projects
+for update
+to authenticated
+using (auth.uid() = user_id)
+with check (auth.uid() = user_id);

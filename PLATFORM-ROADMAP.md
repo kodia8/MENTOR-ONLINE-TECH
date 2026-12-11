@@ -4,55 +4,51 @@
 
 A multi-tenant platform where customers can create websites and applications, manage projects, request domains, and eventually publish projects through MENTOR-managed hosting. Customers should not need their own GitHub or Render accounts.
 
-## Current repository status
+## Implemented in the current foundation
 
-Implemented as a frontend/server foundation:
 - Public marketing homepage and proposed annual plans.
-- Customer account screen preview with email and SMS code entry.
-- Customer workspace preview.
-- Separate administrator control-centre preview.
-- Express health endpoint and platform information endpoint.
-- Explicit unavailable responses for services that are not integrated.
+- Supabase email/password registration and sign-in on `/account`.
+- Email confirmation redirect back to the account page.
+- Public Supabase URL/anon-key configuration endpoint; no service-role key is sent to the browser.
+- Customer workspace checks for a Supabase user session before showing its placeholder content.
+- Express health and platform-readiness endpoints.
 
-Not implemented or production-ready:
-- Customer authentication or database persistence.
-- Delivery of email/SMS one-time codes.
-- Secure admin authentication and permissions.
-- M-Pesa payments, verified callbacks, subscription updates.
-- Registrar domain availability, purchasing, DNS automation.
-- Project file storage, build workers, sandboxed application hosting.
-- Customer publishing, custom domains, SSL, backups and monitoring.
+## Still not implemented or production-ready
+
+- SMS second-factor verification and recovery.
+- Server-side session validation and authorization for customer APIs.
+- Protected admin authentication, roles, mandatory two-step verification and audit events.
+- Live customer project data, storage quotas, payments, domains and publishing.
+- M-Pesa STK Push, verified callbacks and subscription activation.
+- Registrar availability checks and manual admin fulfilment workflow.
+- Isolated customer application hosting, publishing, SSL, custom DNS, backups and monitoring.
 
 ## Customer account and security requirements
 
-1. Register with name, email, phone and password.
-2. Verify email and phone ownership before activating the account.
-3. Hash passwords with a modern password hashing algorithm; never store plaintext passwords.
-4. Login checks password, then requires separate email and SMS one-time codes.
-5. Codes must be generated server-side, stored as hashes, expire quickly, be single-use, and have resend and attempt limits.
-6. Protect login, registration, resend and verification routes with rate limits and abuse monitoring.
-7. Use secure, HttpOnly, SameSite cookies, HTTPS, CSRF protections where applicable, session expiry and logout.
-8. Admin routes require server-side role checks, mandatory two-step verification, audit events and least privilege.
-9. Never trust a role, plan, payment state or user ID supplied by the browser.
+1. Registration currently uses Supabase email/password Auth and saves `full_name` and `phone` as auth metadata. The configured profile trigger should copy these fields to `public.profiles`.
+2. Keep Supabase email confirmation enabled and verify the confirmation link flow on the deployed domain.
+3. SMS second-factor verification is pending an SMS provider and a fully implemented, tested flow. Do not claim that two-factor authentication is active until email and SMS challenges both work.
+4. Future APIs must validate Supabase access tokens server-side and rely on database Row Level Security. Never trust a role, plan, payment state or user ID supplied by the browser.
+5. Admin routes require server-side role checks, mandatory two-step verification, audit events and least privilege.
+6. Use secure session handling, rate limits, recovery protections, abuse monitoring and HTTPS.
+7. Never send `SUPABASE_SERVICE_ROLE_KEY` or any Supabase secret key to the browser.
 
-## Suggested integrations to configure after Supabase
+## Integrations to configure
 
 - Supabase Auth and Postgres for identity and relational data.
-- Email provider (for example Resend or another transactional email provider) for verification messages.
-- SMS provider (for example Africa's Talking or another approved provider) for Kenyan SMS delivery.
+- Custom transactional email SMTP for dependable production email delivery.
+- SMS provider for Kenyan phone verification and second-factor challenges.
 - Safaricom Daraja for STK Push and callback verification.
 - Domain registrar or reseller API for accurate availability and cost; manual admin purchase workflow may be used initially.
 - Object storage for customer uploads and backups.
 - Isolated build and runtime infrastructure for customer applications.
 
-Do not put provider secrets in GitHub or browser code. Add them only as protected Render environment variables.
-
 ## Plans and resource policy proposal
 
-- Free: KSh 0/year, proposed 1 GB storage allowance.
-- Starter: KSh 2,500/year.
-- Business: KSh 4,500/year.
-- Pro: KSh 7,500/year.
+- Free: KSh 0/year, proposed 1 GB.
+- Starter: KSh 2,500/year, proposed 5 GB.
+- Business: KSh 4,500/year, proposed 15 GB.
+- Pro: KSh 7,500/year, proposed 30 GB.
 
 Storage is not unlimited bandwidth, CPU, RAM, database capacity or build minutes. Define and enforce separate quotas before launch. Paid features are proposals until implemented.
 
@@ -80,10 +76,10 @@ Only verified payment callbacks may mark an order paid. An administrator records
 
 ## Safe deployment sequence
 
-1. Configure Supabase project, database schema, Auth and row-level security.
-2. Configure transactional email and SMS providers.
-3. Implement and test two-channel verification and recovery.
-4. Implement protected admin roles and audit logging.
+1. Test Supabase email registration, confirmation and sign-in on the live Render domain.
+2. Configure reliable transactional email and SMS providers.
+3. Implement and test email-plus-SMS verification and account recovery.
+4. Implement server-side customer authorization, protected admin roles and audit logging.
 5. Integrate M-Pesa test environment and verify callbacks.
 6. Implement domain order management and manual registrar fulfilment.
 7. Build customer project storage, isolated builds and runtime quotas.

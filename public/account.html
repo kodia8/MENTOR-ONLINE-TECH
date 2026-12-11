@@ -25,11 +25,14 @@
       <button class="account-tab active" type="button" data-tab="login">Sign in</button>
       <button class="account-tab" type="button" data-tab="register">Create account</button>
     </div>
-    <div id="notice" class="account-notice" role="status" aria-live="polite">Connecting to secure account services...</div>
+    <div id="notice" class="account-notice" role="status" aria-live="polite">Connecting securely...</div>
+    <p id="planNotice" class="plan-notice hidden"></p>
     <form id="loginForm" class="account-form">
       <h2>Welcome back</h2><p>Sign in to your customer workspace.</p>
       <label for="loginEmail">Email address</label><input id="loginEmail" name="email" type="email" autocomplete="username" placeholder="you@example.com" required>
-      <label for="loginPassword">Password</label><input id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required minlength="12">
+      <label for="loginPassword">Password</label><div class="password-wrap"><input id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required minlength="12"><button class="password-toggle" type="button" data-toggle="loginPassword">Show</button></div>
+      <button class="text-action" id="forgotPassword" type="button">Forgot password?</button>
+      <button class="text-action" id="resendConfirmation" type="button">Resend confirmation email</button>
       <button class="btn primary full" type="submit">Continue securely</button>
       <p class="form-foot">Use the email address you confirmed during registration.</p>
     </form>
@@ -37,17 +40,17 @@
       <h2>Create your account</h2><p>Use an email address and mobile number you can access.</p>
       <label for="fullName">Full name</label><input id="fullName" name="fullName" type="text" autocomplete="name" placeholder="Your full name" required maxlength="100">
       <label for="registerEmail">Email address</label><input id="registerEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
-      <label for="phone">Mobile number</label><input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="+2547XXXXXXXX" required>
+      <label for="phone">Mobile number</label><input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="+2547XXXXXXXX" pattern="\\+254[17][0-9]{8}" required>
       <small class="field-help">Use your full international number, for example +2547XXXXXXXX.</small>
-      <label for="registerPassword">Create password</label><input id="registerPassword" name="password" type="password" autocomplete="new-password" placeholder="At least 12 characters" required minlength="12">
-      <label for="confirmPassword">Confirm password</label><input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" placeholder="Enter password again" required minlength="12">
-      <label class="terms"><input type="checkbox" required> <span>I agree to the platform terms and privacy notice.</span></label>
+      <label for="registerPassword">Create password</label><div class="password-wrap"><input id="registerPassword" name="password" type="password" autocomplete="new-password" placeholder="At least 12 characters" required minlength="12"><button class="password-toggle" type="button" data-toggle="registerPassword">Show</button></div><div class="password-meter" aria-live="polite"><span id="passwordStrength">Password strength: not entered</span><div class="strength-track"><i id="strengthBar"></i></div></div>
+      <label for="confirmPassword">Confirm password</label><div class="password-wrap"><input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" placeholder="Enter password again" required minlength="12"><button class="password-toggle" type="button" data-toggle="confirmPassword">Show</button></div>
+      <label class="terms"><input type="checkbox" required> <span>I agree to the <a href="/terms" target="_blank" rel="noopener">Terms</a> and have read the <a href="/privacy" target="_blank" rel="noopener">Privacy Notice</a>.</span></label>
       <button class="btn primary full" type="submit">Create account</button>
     </form>
     <p class="account-disclaimer">Email registration and sign-in are connected to Supabase. SMS verification, payments, domain orders and hosting are not active yet.</p>
   </section>
 </main>
-<footer class="account-footer"><span>© <span id="year"></span> MENTOR ONLINE TECH</span><a href="https://wa.me/254717219226" target="_blank" rel="noopener">WhatsApp support</a></footer>
+<footer class="account-footer"><span>© <span id="year"></span> MENTOR ONLINE TECH</span><span><a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></span><a href="https://wa.me/254717219226" target="_blank" rel="noopener">WhatsApp support</a></footer>
 <script type="module" src="/account.js"></script>
 </body>
 </html>

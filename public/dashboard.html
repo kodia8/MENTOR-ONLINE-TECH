@@ -6,10 +6,16 @@
 <link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/workspace.css">
 </head>
 <body class="workspace" style="visibility:hidden">
+<header class="app-topbar">
+  <a class="top-brand" href="/"><span class="top-brand-mark">M</span> MENTOR <b>ONLINE TECH</b></a>
+  <div class="topbar-actions"><span class="workspace-pill">CUSTOMER WORKSPACE</span><a href="https://wa.me/254717219226" target="_blank" rel="noopener">Help</a><button id="signOutLink" type="button">Sign out</button></div>
+</header>
 <aside class="side">
-  <a class="brand" href="/"><span class="brand-mark">M</span><span>MENTOR <b>ONLINE TECH</b><small>CUSTOMER WORKSPACE</small></span></a>
-  <nav><a class="selected" href="/dashboard">Overview</a><a href="#projects">My projects</a><a href="#domains">Domains</a><a href="#plan">My plan</a><a href="#notifications">Notifications</a><a href="#profile">My profile</a><a href="#support">Support</a><a id="signOutLink" href="#signout">Sign out</a></nav>
-  <a class="side-help" href="https://wa.me/254717219226" target="_blank" rel="noopener">WhatsApp support</a>
+  <div class="side-section-label">WORKSPACE</div>
+  <nav><a class="selected" href="/dashboard"><span>⌂</span> Home</a><a href="#projects"><span>▦</span> My projects</a><a href="#domains"><span>◎</span> Domains</a><a href="#plan"><span>◇</span> Plans & billing</a><a href="#notifications"><span>◷</span> Notifications</a></nav>
+  <div class="side-section-label side-spaced">ACCOUNT</div>
+  <nav><a href="#profile"><span>◉</span> My profile</a><a href="#support"><span>?</span> Support centre</a></nav>
+  <div class="side-bottom"><div class="side-help-card"><strong>Need a hand?</strong><p>Our support team can help you get started.</p><a href="https://wa.me/254717219226" target="_blank" rel="noopener">Chat on WhatsApp ↗</a></div><small>MENTOR ONLINE TECH · KENYA</small></div>
 </aside>
 <main class="workspace-main">
   <header class="workspace-head"><div><span class="eyebrow">CUSTOMER WORKSPACE</span><h1>Welcome to your workspace</h1><p>Manage your websites and projects.</p></div><span class="preview-tag">CUSTOMER AREA</span></header>
@@ -27,20 +33,19 @@
   </section>
 
   <section class="workspace-section" id="builder" hidden>
-    <div class="section-title"><div><span class="eyebrow">PROJECT WORKSPACE</span><h2 id="builderTitle">Build your website</h2></div><button class="action-btn" id="backToProjects" type="button">← All projects</button></div>
-    <div class="builder-toolbar"><span id="saveStatus">Your project editor</span><div><button class="action-btn" id="previewBtn" type="button">Refresh preview</button><button class="action-btn" id="saveProjectBtn" type="button">Save project</button><button class="action-btn primary-action" id="publishProjectBtn" type="button">Publish website</button></div></div>
-    <div class="builder-grid">
-      <div class="editor-panel">
-        <div class="code-tabs" role="tablist" aria-label="Project files">
-          <button class="code-tab active" type="button" data-file="html">HTML</button>
-          <button class="code-tab" type="button" data-file="css">CSS</button>
-          <button class="code-tab" type="button" data-file="js">JavaScript</button>
-        </div>
-        <label id="activeFileLabel" for="htmlEditor">index.html</label>
+    <div class="ide-topline"><button class="ide-back" id="backToProjects" type="button">← Projects</button><div class="ide-project-name"><span class="live-dot"></span><div><strong id="builderTitle">Build your website</strong><small id="saveStatus">Project editor ready</small></div></div><div class="ide-actions"><button class="action-btn" id="previewBtn" type="button">Run preview</button><button class="action-btn" id="saveProjectBtn" type="button">Save changes</button><button class="action-btn primary-action" id="publishProjectBtn" type="button">Publish website ↗</button></div></div>
+    <div class="ide-workspace">
+      <aside class="file-explorer"><div class="explorer-heading">PROJECT FILES <span>⌄</span></div><div class="explorer-folder">▾ &nbsp; website</div>
+        <button class="file-item active" type="button" data-file="html"><span class="file-icon html-icon">5</span> index.html</button>
+        <button class="file-item" type="button" data-file="css"><span class="file-icon css-icon">#</span> style.css</button>
+        <button class="file-item" type="button" data-file="js"><span class="file-icon js-icon">JS</span> script.js</button>
+        <div class="explorer-note">Edit your files here. Changes appear in the preview.</div>
+      </aside>
+      <section class="editor-panel ide-editor"><div class="editor-tabs"><div class="code-tabs" role="tablist" aria-label="Project files"><button class="code-tab active" type="button" data-file="html">index.html</button><button class="code-tab" type="button" data-file="css">style.css</button><button class="code-tab" type="button" data-file="js">script.js</button></div><span class="editor-language" id="activeFileLabel">index.html</span></div>
         <textarea id="htmlEditor" spellcheck="false" aria-label="HTML code editor" autocapitalize="off" autocomplete="off"></textarea>
-        <p class="small-muted">Edit your files, preview the result, then save. Publishing creates a public website link.</p>
-      </div>
-      <div class="preview-panel"><div class="preview-heading">LIVE WEBSITE PREVIEW <span>Sandboxed</span></div><iframe id="projectPreview" title="Website preview" sandbox="allow-scripts"></iframe><p id="publishedLink" class="small-muted" aria-live="polite"></p></div>
+        <div class="editor-footer"><span>MENTOR CODE EDITOR</span><span>HTML · CSS · JavaScript</span></div>
+      </section>
+      <section class="preview-panel ide-preview"><div class="preview-heading"><span><i class="live-dot"></i> LIVE PREVIEW</span><span>Website view</span></div><iframe id="projectPreview" title="Website preview" sandbox="allow-scripts"></iframe><p id="publishedLink" class="small-muted" aria-live="polite"></p></section>
     </div>
   </section>
 

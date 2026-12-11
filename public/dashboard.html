@@ -33,7 +33,7 @@
   </section>
 
   <section class="workspace-section" id="builder" hidden>
-    <div class="ide-topline"><button class="ide-back" id="backToProjects" type="button">← Projects</button><div class="ide-project-name"><span class="live-dot"></span><div><strong id="builderTitle">Build your website</strong><small id="saveStatus">Project editor ready</small></div></div><div class="ide-actions"><button class="action-btn" id="previewBtn" type="button">Run preview</button><button class="action-btn" id="saveProjectBtn" type="button">Save changes</button><button class="action-btn primary-action" id="publishProjectBtn" type="button">Publish website ↗</button></div></div>
+    <div class="ide-topline"><button class="ide-back" id="backToProjects" type="button">← Projects</button><div class="ide-project-name"><span class="live-dot"></span><div><strong id="builderTitle">Build your website</strong><small id="saveStatus">Project editor ready</small><small class="project-id-line">PROJECT ID: <code id="builderProjectId">Not selected</code></small></div></div><div class="ide-actions"><button class="action-btn" id="previewBtn" type="button">Run preview</button><button class="action-btn" id="saveProjectBtn" type="button">Save changes</button><button class="action-btn primary-action" id="publishProjectBtn" type="button">Publish website ↗</button></div></div>
     <div class="ide-workspace">
       <aside class="file-explorer"><div class="explorer-heading">PROJECT FILES <span>⌄</span></div><div class="explorer-folder">▾ &nbsp; website</div>
         <button class="file-item active" type="button" data-file="html"><span class="file-icon html-icon">5</span> index.html</button>
@@ -45,7 +45,7 @@
         <textarea id="htmlEditor" spellcheck="false" aria-label="HTML code editor" autocapitalize="off" autocomplete="off"></textarea>
         <div class="editor-footer"><span>MENTOR CODE EDITOR</span><span>HTML · CSS · JavaScript</span></div>
       </section>
-      <section class="preview-panel ide-preview"><div class="preview-heading"><span><i class="live-dot"></i> LIVE PREVIEW</span><span>Website view</span></div><iframe id="projectPreview" title="Website preview" sandbox="allow-scripts"></iframe><p id="publishedLink" class="small-muted" aria-live="polite"></p></section>
+      <section class="preview-panel ide-preview"><div class="preview-heading"><span><i class="live-dot"></i> LIVE PREVIEW</span><span>Website view</span></div><iframe id="projectPreview" title="Website preview" sandbox="allow-scripts"></iframe><div id="publishedDetails" class="published-details" hidden><div><span>PROJECT ID</span><code id="publishedProjectId"></code></div><div><span>LIVE WEBSITE URL</span><a id="publishedUrl" href="#" target="_blank" rel="noopener">Open published website</a></div><button id="copyProjectDetails" class="action-btn" type="button">Copy project details</button></div><p id="publishedLink" class="small-muted" aria-live="polite"></p></section>
     </div>
   </section>
 

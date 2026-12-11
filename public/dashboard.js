@@ -36,6 +36,19 @@ let activeProject;
 let activePath;
 let projectFiles = { html: '', css: '', js: '' };
 let activeFile = 'html';
+let codeEditor = null;
+function getEditorValue() { return codeEditor ? codeEditor.getValue() : $("#htmlEditor").value; }
+function setEditorValue(value) { if (codeEditor) codeEditor.setValue(value || ""); else $("#htmlEditor").value = value || ""; }
+function setEditorMode(file) { const mode = file === "html" ? "htmlmixed" : file === "css" ? "css" : "javascript"; if (codeEditor) codeEditor.setOption("mode", mode); $("#editorLanguage").textContent = file === "html" ? "HTML" : file === "css" ? "CSS" : "JAVASCRIPT"; }
+function updateEditorCursor() { if (!codeEditor) return; const p = codeEditor.getCursor(); $("#editorCursor").textContent = `Ln ${p.line + 1}, Col ${p.ch + 1}`; }
+function setupCodeEditor() {
+ const textarea = $("#htmlEditor"); if (!window.CodeMirror || !textarea) return;
+ codeEditor = window.CodeMirror.fromTextArea(textarea, {mode:"htmlmixed",theme:"material-darker",lineNumbers:true,lineWrapping:false,tabSize:2,indentUnit:2,indentWithTabs:false,autoCloseBrackets:true,matchBrackets:true,viewportMargin:30,extraKeys:{"Tab":cm=>cm.execCommand("indentMore"),"Shift-Tab":cm=>cm.execCommand("indentLess"),"Ctrl-S":()=>saveProjectFile(),"Cmd-S":()=>saveProjectFile(),"Ctrl-Enter":()=>{renderPreview();$("#saveStatus").textContent="Preview refreshed · save to keep your changes";},"Cmd-Enter":()=>{renderPreview();$("#saveStatus").textContent="Preview refreshed · save to keep your changes";},"Ctrl-F":"find","Cmd-F":"find"}});
+ codeEditor.setSize("100%","530px");
+ codeEditor.on("change",()=>{projectFiles[activeFile]=getEditorValue();$("#saveStatus").textContent="Unsaved changes · Ctrl+S to save";renderPreview();updateEditorCursor();}); codeEditor.on("cursorActivity",updateEditorCursor);
+}
+function publishLog(message,kind="info") { const output=$("#deploymentLog"); if(!output)return; const line=document.createElement("div");line.className="deployment-log-line "+kind;const time=document.createElement("time");time.textContent=new Date().toLocaleTimeString();const span=document.createElement("span");span.textContent=message;line.append(time,span);output.append(line);output.scrollTop=output.scrollHeight; }
+function setDeploymentProgress(percent,label) { $("#deploymentProgressBar").style.width=Math.max(0,Math.min(100,percent))+"%";if(label)$("#deploymentStatus").textContent=label; }
 
 async function startDashboard() {
   const response = await fetch("/api/config", { cache: "no-store" });
@@ -55,6 +68,8 @@ async function startDashboard() {
     await supabase.auth.signOut();
     window.location.replace("/account");
   });
+  setupCodeEditor();
+  $("#clearDeploymentLog").addEventListener("click",()=>{$("#deploymentLog").replaceChildren();publishLog("Log view cleared. This does not change the published website.");});
   $("#newProjectBtn").addEventListener("click", openCreateModal);
   $("#closeProjectModal").addEventListener("click", closeCreateModal);
   $("#newProjectModal").addEventListener("click", (event) => { if (event.target.id === "newProjectModal") closeCreateModal(); });
@@ -65,12 +80,10 @@ async function startDashboard() {
   $("#publishProjectBtn").addEventListener("click", publishProject);
   $("#copyProjectDetails").addEventListener("click", copyProjectDetails);
   document.querySelectorAll("[data-file]").forEach(tab => tab.addEventListener("click", () => switchEditorFile(tab.dataset.file)));
-  $("#htmlEditor").addEventListener("input", () => {
-    projectFiles[activeFile] = $("#htmlEditor").value;
-    $("#saveStatus").textContent = "Unsaved changes · use Ctrl+S to save";
-    renderPreview();
-  });
-  $("#htmlEditor").addEventListener("keydown", handleEditorKeydown);
+  if (!codeEditor) {
+    $("#htmlEditor").addEventListener("input",()=>{projectFiles[activeFile]=getEditorValue();$("#saveStatus").textContent="Unsaved changes · Ctrl+S to save";renderPreview();});
+    $("#htmlEditor").addEventListener("keydown",handleEditorKeydown);
+  }
   document.addEventListener("keydown", (event) => {
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s" && activeProject) {
       event.preventDefault();
@@ -361,6 +374,7 @@ async function openProject(project) {
 
 function handleEditorKeydown(event) {
   const editor = $("#htmlEditor");
+  if (codeEditor) return;
   if (event.key === "Tab") {
     event.preventDefault();
     const start = editor.selectionStart;
@@ -377,8 +391,9 @@ function handleEditorKeydown(event) {
 
 function switchEditorFile(file) {
   if (!["html","css","js"].includes(file)) return;
-  projectFiles[activeFile] = $("#htmlEditor").value; activeFile = file;
-  $("#htmlEditor").value = projectFiles[file] || "";
+  projectFiles[activeFile] = getEditorValue(); activeFile = file;
+  setEditorValue(projectFiles[file] || "");
+  setEditorMode(file);
   $("#activeFileLabel").textContent = file === "html" ? "index.html" : file === "css" ? "style.css" : "script.js";
   $("#htmlEditor").setAttribute("aria-label", file === "html" ? "HTML code editor" : file === "css" ? "CSS code editor" : "JavaScript code editor");
   document.querySelectorAll("[data-file]").forEach(tab => tab.classList.toggle("active", tab.dataset.file === file));
@@ -392,12 +407,14 @@ function renderPreview() {
   $("#projectPreview").srcdoc = "<!doctype html>\n" + doc.documentElement.outerHTML;
 }
 
-async function uploadProjectFiles(bucket) {
+async function uploadProjectFiles(bucket, onProgress) {
   projectFiles[activeFile] = $("#htmlEditor").value;
   const files = [{name:"index.html",content:projectFiles.html,type:"text/html;charset=utf-8"},{name:"style.css",content:projectFiles.css,type:"text/css;charset=utf-8"},{name:"script.js",content:projectFiles.js,type:"text/javascript;charset=utf-8"}];
   for (const file of files) {
+    if (onProgress) onProgress("Uploading " + file.name + "...");
     const result = await supabase.storage.from(bucket).upload(activePath + "/" + file.name, new Blob([file.content], {type:file.type}), {contentType:file.type,upsert:true,cacheControl:"60"});
     if (result.error) throw result.error;
+    if (onProgress) onProgress("Uploaded " + file.name + ".", "success");
   }
 }
 
@@ -413,6 +430,10 @@ async function saveProjectFile() {
 async function publishProject() {
   if (!activeProject) return;
   const button = $("#publishProjectBtn");
+  $("#deploymentConsole").hidden = false;
+  $("#deploymentLog").replaceChildren();
+  setDeploymentProgress(3,"Starting deployment");
+  publishLog("Starting static website deployment for project " + activeProject.id);
   button.disabled = true;
   button.textContent = "Publishing...";
   $("#saveStatus").textContent = "Saving and uploading your website...";
@@ -423,36 +444,49 @@ async function publishProject() {
     if (!projectFiles.html.trim() || !/<html[\s>]/i.test(projectFiles.html)) {
       throw new Error("Your index.html needs a valid HTML document before it can be published.");
     }
+    publishLog("HTML document check passed.","success");
     const totalBytes = new Blob([projectFiles.html, projectFiles.css, projectFiles.js]).size;
+    publishLog("Total upload size: " + (totalBytes/1024).toFixed(1) + " KB across 3 files.");
     if (totalBytes > 5 * 1024 * 1024) {
       throw new Error("This static-site release supports up to 5 MB across the three website files.");
     }
-    await uploadProjectFiles("published-sites");
+    setDeploymentProgress(15,"Uploading website files");
+    await uploadProjectFiles("published-sites",(message,kind)=>publishLog(message,kind));
+    setDeploymentProgress(65,"Verifying public website");
     const result = supabase.storage.from("published-sites").getPublicUrl(activePath + "/index.html");
     const url = result.data && result.data.publicUrl;
     if (!url || !/^https:\/\//.test(url)) throw new Error("The public website URL could not be generated.");
+    publishLog("Public URL generated: " + url,"success");
     // Verify that the uploaded entry page is publicly reachable before marking it live.
     const liveCheck = await fetch(url, { method: "GET", cache: "no-store" });
+    publishLog("Public URL check returned HTTP " + liveCheck.status + ".");
     if (!liveCheck.ok) throw new Error("The website files were uploaded, but the public page could not be opened (HTTP " + liveCheck.status + "). Check the published-sites bucket permissions and try again.");
     const servedHtml = await liveCheck.text();
     if (!servedHtml.trim() || !/<html[\s>]/i.test(servedHtml)) {
       throw new Error("The public URL responded, but did not return the expected HTML page.");
     }
+    publishLog("Public HTML response verified.","success");
+    setDeploymentProgress(85,"Recording publication");
     const { data: updatedProject, error: updateError } = await supabase.from("projects")
       .update({ status: "published", published_url: url, published_at: new Date().toISOString() })
       .eq("id", activeProject.id).eq("user_id", currentUser.id)
       .select("id,published_url,status").single();
     if (updateError) throw new Error("Files uploaded, but publication could not be recorded. Run the latest project publishing SQL, then publish again. " + updateError.message);
     if (!updatedProject || updatedProject.published_url !== url) throw new Error("The publication record could not be verified.");
+    publishLog("Publication record saved to the project.","success");
     activeProject = { ...activeProject, status: "published", published_url: url };
     $("#publishedProjectId").textContent = activeProject.id;
     const link = $("#publishedUrl"); link.href = url; link.textContent = url;
     $("#publishedDetails").hidden = false;
+    setDeploymentProgress(100,"Deployment successful");
+    publishLog("DEPLOYMENT COMPLETE — website is publicly reachable.","success");
     $("#saveStatus").textContent = "Published and recorded · public website is online.";
     $("#dashboardNotice").classList.remove("warning");
     $("#dashboardNotice").textContent = "Your website has been uploaded and marked as published. Open the live URL to verify it.";
     await loadProjects();
   } catch (error) {
+    publishLog("DEPLOYMENT FAILED — " + (error.message || "Unknown error"),"error");
+    $("#deploymentStatus").textContent = "Deployment failed";
     console.error("Website publishing failed:", error);
     $("#saveStatus").textContent = "Publishing failed: " + (error.message || "Please check the setup.");
     $("#dashboardNotice").classList.add("warning");

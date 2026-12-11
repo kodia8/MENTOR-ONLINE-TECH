@@ -98,7 +98,7 @@ app.post("/api/projects/publish", (_req, res) => {
 app.use(express.static(path.join(__dirname, "public")));
 
 app.get("*", (_req, res) => {
-  res.sendFile(path.join(__dirname, "public", "index.html"));
+  res.status(404).sendFile(path.join(__dirname, "public", "404.html"));
 });
 
 app.listen(PORT, "0.0.0.0", () => {

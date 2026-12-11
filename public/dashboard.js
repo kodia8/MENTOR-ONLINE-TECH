@@ -203,12 +203,11 @@ async function saveProfile(event) {
   button.textContent = "Saving...";
   const full_name = $("#profileName").value.trim();
   const phone = $("#profilePhone").value.trim();
-  const { error } = await supabase.from("profiles").upsert({
-    id: currentUser.id,
+  const { error } = await supabase.from("profiles").update({
     full_name,
     phone,
     updated_at: new Date().toISOString()
-  }, { onConflict: "id" });
+  }).eq("id", currentUser.id);
   button.disabled = false;
   button.textContent = "Save profile";
   if (error) {
@@ -322,7 +321,7 @@ function closeBuilder() {
 }
 
 startDashboard().catch((error) => {
-  $("#dashboardNotice").textContent = error.message || "Could not load your workspace. Please refresh.";
+  $("#dashboardNotice").textContent = "We could not open your workspace. Please refresh the page or contact support.";
   $("#dashboardNotice").classList.add("warning");
   document.body.style.visibility = "visible";
 });

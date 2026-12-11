@@ -1,131 +1,153 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-
 const tabs = document.querySelectorAll(".account-tab");
 const loginForm = document.getElementById("loginForm");
 const registerForm = document.getElementById("registerForm");
 const notice = document.getElementById("notice");
+const params = new URLSearchParams(window.location.search);
+const plan = (params.get("plan") || "").toLowerCase();
+let supabase;
+let authReady = false;
 
 function showTab(tab) {
   loginForm.classList.toggle("hidden", tab !== "login");
   registerForm.classList.toggle("hidden", tab !== "register");
   tabs.forEach(button => button.classList.toggle("active", button.dataset.tab === tab));
 }
-
-function showMessage(message) {
+function showMessage(message, type = "info") {
   notice.textContent = message;
-  notice.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  notice.dataset.type = type;
+  notice.scrollIntoView({ behavior: "auto", block: "nearest" });
 }
-
+function setBusy(button, busy, label) {
+  button.disabled = busy;
+  if (label) button.textContent = busy ? label : button.dataset.originalLabel || button.textContent;
+}
 tabs.forEach(button => button.addEventListener("click", () => showTab(button.dataset.tab)));
 document.getElementById("year").textContent = new Date().getFullYear();
 
-let supabase;
-
-async function initialiseAuth() {
-  const response = await fetch("/api/config", { cache: "no-store" });
-  if (!response.ok) {
-    throw new Error("Supabase is not connected yet. Check SUPABASE_URL and SUPABASE_ANON_KEY in Render.");
-  }
-
-  const config = await response.json();
-  supabase = createClient(config.supabaseUrl, config.supabaseAnonKey, {
-    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+document.querySelectorAll("[data-toggle]").forEach(button => {
+  button.addEventListener("click", () => {
+    const field = document.getElementById(button.dataset.toggle);
+    const show = field.type === "password";
+    field.type = show ? "text" : "password";
+    button.textContent = show ? "Hide" : "Show";
+    button.setAttribute("aria-label", (show ? "Hide " : "Show ") + "password");
   });
-
-  const { data } = await supabase.auth.getSession();
-  if (data.session) {
-    window.location.replace("/dashboard");
-    return;
-  }
-
-  if (new URLSearchParams(window.location.search).get("confirmed") === "1") {
-    showMessage("Your email confirmation link has been opened. You can now sign in.");
-  } else if (new URLSearchParams(window.location.search).has("setup")) {
-    showMessage("Account setup needs attention. Please check the Supabase settings and try again.");
-  } else {
-    showMessage("Create an account to receive an email confirmation. SMS verification is not active yet.");
-  }
-}
-
-loginForm.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  if (!supabase) return showMessage("Authentication is still connecting. Refresh this page and try again.");
-
-  const button = loginForm.querySelector('button[type="submit"]');
-  button.disabled = true;
-  button.textContent = "Signing in...";
-
-  const email = document.getElementById("loginEmail").value.trim();
-  const password = document.getElementById("loginPassword").value;
-
-  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-
-  button.disabled = false;
-  button.textContent = "Continue securely";
-
-  if (error) {
-    showMessage(error.message);
-    return;
-  }
-
-  if (!data.session) {
-    showMessage("Sign-in did not create a session. Please confirm your email and try again.");
-    return;
-  }
-
-  window.location.assign("/dashboard");
 });
 
-registerForm.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  if (!supabase) return showMessage("Authentication is still connecting. Refresh this page and try again.");
+const planNames = {free:"Free",starter:"Starter",business:"Business",pro:"Pro"};
+if (planNames[plan]) {
+  const planNotice = document.getElementById("planNotice");
+  planNotice.textContent = "You selected the " + planNames[plan] + " plan. Paid plans are not accepting payments yet; creating an account does not charge you.";
+  planNotice.classList.remove("hidden");
+}
 
+const passwordField = document.getElementById("registerPassword");
+passwordField.addEventListener("input", () => {
+  const value = passwordField.value;
+  let score = 0;
+  if (value.length >= 12) score++;
+  if (/[a-z]/.test(value) && /[A-Z]/.test(value)) score++;
+  if (/\d/.test(value)) score++;
+  if (/[^A-Za-z0-9]/.test(value)) score++;
+  const labels = ["Weak","Fair","Good","Strong"];
+  document.getElementById("passwordStrength").textContent = value ? "Password strength: " + labels[Math.max(0,score-1)] : "Password strength: not entered";
+  document.getElementById("strengthBar").style.width = (score * 25) + "%";
+});
+
+async function initialiseAuth() {
+  showMessage("Connecting to secure account services...");
+  const configResponse = await Promise.race([
+    fetch("/api/config", { cache: "no-store" }),
+    new Promise((_, reject) => setTimeout(() => reject(new Error("The account service took too long to respond. Please refresh and try again.")), 12000))
+  ]);
+  if (!configResponse.ok) throw new Error("Account services are temporarily unavailable. Please try again later or contact WhatsApp support.");
+  const config = await configResponse.json();
+  if (!config.supabaseUrl || !config.supabaseAnonKey || !/^https:\/\//.test(config.supabaseUrl)) {
+    throw new Error("Account services are not configured correctly. Please contact support.");
+  }
+  const module = await Promise.race([
+    import("https://esm.sh/@supabase/supabase-js@2"),
+    new Promise((_, reject) => setTimeout(() => reject(new Error("The secure sign-in library could not load. Check your connection and refresh.")), 12000))
+  ]);
+  supabase = module.createClient(config.supabaseUrl, config.supabaseAnonKey, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+  });
+  const { data, error } = await supabase.auth.getSession();
+  if (error) throw error;
+  authReady = true;
+  if (data.session) { window.location.replace("/dashboard"); return; }
+  if (params.get("confirmed") === "1") showMessage("Email confirmation received. You can now sign in.", "success");
+  else showMessage("Account services are ready. Sign in or create an account. Email confirmation is required for new registrations.");
+}
+
+loginForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!authReady) return showMessage("Account services are not ready. Please wait a moment and try again.", "error");
+  const button = loginForm.querySelector('button[type="submit"]');
+  button.disabled = true; button.textContent = "Signing in...";
+  try {
+    const email = document.getElementById("loginEmail").value.trim();
+    const password = document.getElementById("loginPassword").value;
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+    if (!data.session) throw new Error("No active session was created. Confirm your email and try again.");
+    window.location.assign("/dashboard");
+  } catch (error) { showMessage(error.message || "Sign-in failed. Please try again.", "error"); }
+  finally { button.disabled = false; button.textContent = "Continue securely"; }
+});
+
+registerForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!authReady) return showMessage("Account services are not ready. Please wait and try again.", "error");
   const fullName = document.getElementById("fullName").value.trim();
   const email = document.getElementById("registerEmail").value.trim();
-  const phone = document.getElementById("phone").value.trim().replace(/[\s()-]/g, "");
+  const phoneInput = document.getElementById("phone").value.trim().replace(/[\s()-]/g, "");
+  const phone = phoneInput.startsWith("0") ? "+254" + phoneInput.slice(1) : phoneInput;
   const password = document.getElementById("registerPassword").value;
   const confirmPassword = document.getElementById("confirmPassword").value;
-
-  if (password !== confirmPassword) {
-    showMessage("The passwords do not match. Please check them and try again.");
-    return;
-  }
-
-  if (!/^\+[1-9]\d{7,14}$/.test(phone)) {
-    showMessage("Enter your phone number in international format, for example +2547XXXXXXXX.");
-    return;
-  }
-
+  if (!/^\+254[17]\d{8}$/.test(phone)) return showMessage("Enter a valid Kenyan mobile number, for example +254712345678.", "error");
+  if (password.length < 12) return showMessage("Use at least 12 characters for your password.", "error");
+  if (password !== confirmPassword) return showMessage("The passwords do not match. Please check them.", "error");
+  if (!document.querySelector('.terms input[type="checkbox"]').checked) return showMessage("Please agree to the Terms and read the Privacy Notice to continue.", "error");
   const button = registerForm.querySelector('button[type="submit"]');
-  button.disabled = true;
-  button.textContent = "Creating account...";
+  button.disabled = true; button.textContent = "Creating account...";
+  try {
+    const { data, error } = await supabase.auth.signUp({
+      email, password,
+      options: { emailRedirectTo: window.location.origin + "/account?confirmed=1", data: { full_name: fullName, phone } }
+    });
+    if (error) throw error;
+    if (data.session) { window.location.assign("/dashboard"); return; }
+    showMessage("Registration received. Check your email and open the confirmation link before signing in. Check spam if it does not arrive.", "success");
+    showTab("login");
+    document.getElementById("loginEmail").value = email;
+  } catch (error) { showMessage(error.message || "Registration failed. Please try again.", "error"); }
+  finally { button.disabled = false; button.textContent = "Create account"; }
+});
 
-  const { data, error } = await supabase.auth.signUp({
-    email,
-    password,
-    options: {
-      emailRedirectTo: `${window.location.origin}/account?confirmed=1`,
-      data: { full_name: fullName, phone }
-    }
-  });
+document.getElementById("forgotPassword").addEventListener("click", async () => {
+  if (!authReady) return showMessage("Account services are not ready yet.", "error");
+  const email = document.getElementById("loginEmail").value.trim();
+  if (!email) return showMessage("Enter your email address above first, then choose Forgot password.", "error");
+  try {
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + "/account?reset=1" });
+    if (error) throw error;
+    showMessage("If the email is registered, a password reset link has been sent. Check your inbox and spam folder.", "success");
+  } catch (error) { showMessage(error.message || "Could not request a password reset.", "error"); }
+});
 
-  button.disabled = false;
-  button.textContent = "Create account";
-
-  if (error) {
-    showMessage(error.message);
-    return;
-  }
-
-  if (data.session) {
-    window.location.assign("/dashboard");
-    return;
-  }
-
-  showMessage("Your registration request was received. Check your email and open the confirmation link before signing in. If no email arrives, check your spam folder and Supabase email settings.");
-  showTab("login");
+document.getElementById("resendConfirmation").addEventListener("click", async () => {
+  if (!authReady) return showMessage("Account services are not ready yet.", "error");
+  const email = document.getElementById("loginEmail").value.trim();
+  if (!email) return showMessage("Enter the email address you used to register first.", "error");
+  try {
+    const { error } = await supabase.auth.resend({ type: "signup", email, options: { emailRedirectTo: window.location.origin + "/account?confirmed=1" } });
+    if (error) throw error;
+    showMessage("If this account needs confirmation, a new confirmation email has been requested.", "success");
+  } catch (error) { showMessage(error.message || "Could not resend confirmation. Check the email address and try again.", "error"); }
 });
 
 initialiseAuth().catch(error => {
-  showMessage(error.message || "Could not connect to Supabase. Please try again later.");
+  console.error("Account page initialisation failed:", error);
+  showMessage(error.message || "Account services are unavailable. Please try again later or contact support.", "error");
 });

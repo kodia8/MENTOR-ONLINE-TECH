@@ -34,6 +34,26 @@ The customer dashboard checks for a valid Supabase user session before showing i
 
 SMS second-factor verification is **not active**. It requires a configured SMS provider and a tested verification flow. Do not describe the current setup as two-factor authentication until both channels have been implemented and tested.
 
+## Project creation and static publishing
+
+The customer workspace creates project records in `public.projects` and stores the starter website files in the private `customer-files` bucket. Customers can edit `index.html`, `style.css`, and `script.js`, preview them in a sandboxed frame, and save them to their own folder.
+
+Static publishing uploads those three files to the public `published-sites` bucket under the customer's user ID and project ID. Before the dashboard marks a project as published, it now requests the public entry page and checks that it returns an HTML document. New projects also attempt to save their starter files immediately after creation.
+
+Required Supabase setup:
+- Run `SUPABASE-PROJECT-CREATION-FIX.sql` for customer project insert/read permissions.
+- Run `SUPABASE-PUBLISHING-SETUP.sql` for the public publishing bucket, per-user storage policies, and publication fields/policy.
+- Keep the private `customer-files` bucket private. Keep `published-sites` public so published pages can be opened without signing in.
+- The customer project table must have working RLS policies restricting each row to its owner.
+
+Current static publishing limits:
+- Three editable source files are supported: HTML, CSS and browser JavaScript.
+- The combined source limit enforced by the dashboard is 5 MB.
+- Extra image/font uploads, custom-domain routing, automatic TLS provisioning, rollback history, and build pipelines are not implemented by this static release.
+- The public URL is a Supabase Storage object URL, not a custom MENTOR subdomain.
+
+Server applications (Node.js, PHP, Python and Java) require a separate isolated build-and-runtime service, per-project resource limits, persistent storage/database provisioning, log streaming, deployment health checks, and a domain/HTTPS router. They are not enabled by the current Express/Render service. Do not execute customer-supplied server code inside this main application process.
+
 ## Current implementation status
 
 Implemented:

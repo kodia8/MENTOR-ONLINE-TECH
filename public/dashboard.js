@@ -65,7 +65,18 @@ async function startDashboard() {
   $("#publishProjectBtn").addEventListener("click", publishProject);
   $("#copyProjectDetails").addEventListener("click", copyProjectDetails);
   document.querySelectorAll("[data-file]").forEach(tab => tab.addEventListener("click", () => switchEditorFile(tab.dataset.file)));
-  $("#htmlEditor").addEventListener("input", () => { projectFiles[activeFile] = $("#htmlEditor").value; renderPreview(); });
+  $("#htmlEditor").addEventListener("input", () => {
+    projectFiles[activeFile] = $("#htmlEditor").value;
+    $("#saveStatus").textContent = "Unsaved changes · use Ctrl+S to save";
+    renderPreview();
+  });
+  $("#htmlEditor").addEventListener("keydown", handleEditorKeydown);
+  document.addEventListener("keydown", (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s" && activeProject) {
+      event.preventDefault();
+      saveProjectFile();
+    }
+  });
   $("#domainRequestForm").addEventListener("submit", submitDomainRequest);
   $("#profileForm").addEventListener("submit", saveProfile);
   $("#refreshNotifications").addEventListener("click", loadNotifications);
@@ -348,6 +359,22 @@ async function openProject(project) {
   renderPreview(); window.location.hash = "builder";
 }
 
+function handleEditorKeydown(event) {
+  const editor = $("#htmlEditor");
+  if (event.key === "Tab") {
+    event.preventDefault();
+    const start = editor.selectionStart;
+    const end = editor.selectionEnd;
+    editor.setRangeText("  ", start, end, "end");
+    editor.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+    event.preventDefault();
+    renderPreview();
+    $("#saveStatus").textContent = "Preview refreshed · remember to save your changes";
+  }
+}
+
 function switchEditorFile(file) {
   if (!["html","css","js"].includes(file)) return;
   projectFiles[activeFile] = $("#htmlEditor").value; activeFile = file;
@@ -393,7 +420,7 @@ async function publishProject() {
   $("#publishedLink").textContent = "";
   try {
     projectFiles[activeFile] = $("#htmlEditor").value;
-    if (!projectFiles.html.trim() || !/<html[\\s>]/i.test(projectFiles.html)) {
+    if (!projectFiles.html.trim() || !/<html[\s>]/i.test(projectFiles.html)) {
       throw new Error("Your index.html needs a valid HTML document before it can be published.");
     }
     const totalBytes = new Blob([projectFiles.html, projectFiles.css, projectFiles.js]).size;
@@ -408,7 +435,7 @@ async function publishProject() {
     const liveCheck = await fetch(url, { method: "GET", cache: "no-store" });
     if (!liveCheck.ok) throw new Error("The website files were uploaded, but the public page could not be opened (HTTP " + liveCheck.status + "). Check the published-sites bucket permissions and try again.");
     const servedHtml = await liveCheck.text();
-    if (!servedHtml.trim() || !/<html[\\s>]/i.test(servedHtml)) {
+    if (!servedHtml.trim() || !/<html[\s>]/i.test(servedHtml)) {
       throw new Error("The public URL responded, but did not return the expected HTML page.");
     }
     const { data: updatedProject, error: updateError } = await supabase.from("projects")

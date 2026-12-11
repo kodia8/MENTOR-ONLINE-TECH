@@ -6,7 +6,23 @@ const path = require("path");
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-app.use(helmet({ contentSecurityPolicy: false }));
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'", "https://esm.sh"],
+      styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+      fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"],
+      imgSrc: ["'self'", "data:", "https:"],
+      connectSrc: ["'self'", "https:", "wss:"],
+      frameSrc: ["'self'", "blob:"],
+      objectSrc: ["'none'"],
+      baseUri: ["'self'"],
+      formAction: ["'self'"],
+      frameAncestors: ["'self'"]
+    }
+  }
+}));
 app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: false }));
 
@@ -53,7 +69,7 @@ app.get("/api/platform", (_req, res) => {
   });
 });
 
-app.get("/account", (_req, res) => {
+app.get("/terms", (_req, res) => res.sendFile(path.join(__dirname, "public", "terms.html")));\napp.get("/privacy", (_req, res) => res.sendFile(path.join(__dirname, "public", "privacy.html")));\napp.get("/404", (_req, res) => res.status(404).sendFile(path.join(__dirname, "public", "404.html")));\n\napp.get("/account", (_req, res) => {
   res.sendFile(path.join(__dirname, "public", "account.html"));
 });
 

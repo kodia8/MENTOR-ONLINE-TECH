@@ -64,3 +64,35 @@
 .published-details button{justify-self:start}
 .project-live-link{display:inline-block;color:#8ed4ad;font-size:11px;font-weight:800;text-decoration:none;margin:4px 0}
 .project-card-id{display:block;line-height:1.6}
+
+
+/* Editor usability and responsive publishing controls */
+.ide-editor textarea{
+  white-space:pre;
+  overflow:auto;
+  line-height:1.8;
+  tab-size:2;
+  caret-color:#8ed0ff;
+  overscroll-behavior:contain;
+}
+.ide-editor textarea:focus{
+  box-shadow:inset 0 0 0 1px #347fb8;
+}
+.ide-editor textarea::selection{
+  background:#245b86;
+  color:#fff;
+}
+.editor-footer{
+  gap:10px;
+  flex-wrap:wrap;
+  line-height:1.6;
+}
+.ide-actions .action-btn:disabled{
+  opacity:.55;
+  cursor:wait;
+}
+@media(max-width:650px){
+  .ide-topline{position:relative}
+  .ide-actions .action-btn{min-width:0;padding:10px 8px;font-size:10px}
+  .editor-footer{font-size:8px}
+}

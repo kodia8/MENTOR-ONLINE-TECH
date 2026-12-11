@@ -368,6 +368,7 @@ async function openProject(project) {
     const result = await supabase.storage.from("customer-files").download(activePath + "/" + file.name);
     if (!result.error && result.data) projectFiles[file.key] = await result.data.text();
   }
+  activeFile = "html";
   switchEditorFile("html"); $("#saveStatus").textContent = "Project ready · HTML, CSS and JavaScript";
   renderPreview(); window.location.hash = "builder";
 }
@@ -400,7 +401,7 @@ function switchEditorFile(file) {
 }
 
 function renderPreview() {
-  projectFiles[activeFile] = $("#htmlEditor").value;
+  projectFiles[activeFile] = getEditorValue();
   const doc = new DOMParser().parseFromString(projectFiles.html, "text/html");
   const style = doc.createElement("style"); style.textContent = projectFiles.css; doc.head.append(style);
   const script = doc.createElement("script"); script.textContent = projectFiles.js; doc.body.append(script);
@@ -408,7 +409,7 @@ function renderPreview() {
 }
 
 async function uploadProjectFiles(bucket, onProgress) {
-  projectFiles[activeFile] = $("#htmlEditor").value;
+  projectFiles[activeFile] = getEditorValue();
   const files = [{name:"index.html",content:projectFiles.html,type:"text/html;charset=utf-8"},{name:"style.css",content:projectFiles.css,type:"text/css;charset=utf-8"},{name:"script.js",content:projectFiles.js,type:"text/javascript;charset=utf-8"}];
   for (const file of files) {
     if (onProgress) onProgress("Uploading " + file.name + "...");
@@ -440,7 +441,7 @@ async function publishProject() {
   $("#publishedDetails").hidden = true;
   $("#publishedLink").textContent = "";
   try {
-    projectFiles[activeFile] = $("#htmlEditor").value;
+    projectFiles[activeFile] = getEditorValue();
     if (!projectFiles.html.trim() || !/<html[\s>]/i.test(projectFiles.html)) {
       throw new Error("Your index.html needs a valid HTML document before it can be published.");
     }

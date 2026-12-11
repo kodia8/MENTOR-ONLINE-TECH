@@ -18,7 +18,7 @@
     <article><span>Current plan</span><strong>Free</strong><small>1 GB proposed allowance</small></article>
     <article><span>Projects</span><strong id="projectCount">0</strong><small>Your saved projects</small></article>
     <article><span>Published websites</span><strong id="publishedCount">0</strong><small>Publishing setup pending</small></article>
-    <article><span>Domains</span><strong>0</strong><small>No domain orders yet</small></article>
+    <article><span>Domain requests</span><strong id="domainCount">0</strong><small>Your domain orders</small></article>
   </section>
 
   <section class="workspace-section" id="projects">
@@ -35,7 +35,20 @@
     </div>
   </section>
 
-  <section class="workspace-section" id="domains"><div class="section-title"><div><span class="eyebrow">DOMAIN SERVICES</span><h2>My domains</h2></div></div><div class="empty-state compact"><h3>Domain services are being prepared</h3><p>Domain search, payment verification and admin-assisted registration will be enabled after the secure ordering workflow is complete.</p></div></section>
+  <section class="workspace-section" id="domains">
+    <div class="section-title"><div><span class="eyebrow">DOMAIN SERVICES</span><h2>My domains</h2></div></div>
+    <div class="plan-summary"><div><strong>Find a domain for your website</strong><p>Enter the domain name you want. MENTOR ONLINE TECH will review your request, confirm the price and guide you through payment.</p></div><span class="preview-tag">ADMIN-ASSISTED</span></div>
+    <form id="domainRequestForm" class="project-modal" style="max-width:100%;margin-top:16px">
+      <label for="domainName">Domain name</label>
+      <input id="domainName" name="domainName" maxlength="253" required placeholder="yourbusiness.com" autocomplete="off">
+      <p class="small-muted">Example: yourbusiness.com or yourbusiness.co.ke. Enter the full domain name without https:// or www.</p>
+      <button class="action-btn primary-action" id="domainRequestBtn" type="submit">Request this domain</button>
+      <p class="small-muted">No money is charged by this form. After your request is submitted, the admin will check availability and confirm the total before payment. M-Pesa checkout and automatic registration are not active yet.</p>
+      <div id="domainRequestMessage" class="small-muted" role="status"></div>
+    </form>
+    <div class="section-title" style="margin-top:24px"><div><h3>Your domain requests</h3></div></div>
+    <div id="domainOrdersList" class="projects-grid"><div class="empty-state compact"><p>Loading your domain requests...</p></div></div>
+  </section>
   <section class="workspace-section" id="plan"><div class="section-title"><div><span class="eyebrow">SUBSCRIPTION</span><h2>Your plan</h2></div></div><div class="plan-summary"><div><strong>Free plan</strong><p>KSh 0 per year · proposed 1 GB storage allowance</p></div><span class="preview-tag">UPGRADES NOT ACTIVE YET</span></div><p class="small-muted">Paid upgrades will be enabled after verified M-Pesa billing is connected.</p></section>
   <section class="workspace-section" id="support"><div class="support-strip"><div><h3>Need help?</h3><p>Contact MENTOR ONLINE TECH support.</p></div><a class="btn primary" href="https://wa.me/254717219226" target="_blank" rel="noopener">Contact support</a></div></section>
 </main>

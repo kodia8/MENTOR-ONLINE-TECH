@@ -1,7 +1,29 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const $ = (selector) => document.querySelector(selector);
-const starterHtml = (name) => '<!doctype html><n<html lang="en"><n<head><n<meta charset="utf-8"><n<meta name="viewport" content="width=device-width,initial-scale=1"><n<title>' + escapeHtml(name) + '</title><n<link rel="stylesheet" href="style.css"><n</head><n<body><n<header class="site-header"><nav><strong>' + escapeHtml(name) + '</strong><a href="#contact">Contact</a></nav></header><n<main class="hero"><n<p class="eyebrow">YOUR NEW WEBSITE</p><nh1>Build something amazing.</h1><np>This is your starter website. Change the HTML, CSS and JavaScript files to make it yours.</p><n<button id="helloButton" type="button">Test my website</button><np id="message" aria-live="polite"></p><n</main><n<footer id="contact">Add your contact information here.</footer><n<script src="script.js"></script><n</body><n</html>'.replace(/<n/g, "\n");
+const starterHtml = (name) => [
+  '<!doctype html>',
+  '<html lang="en">',
+  '<head>',
+  '<meta charset="utf-8">',
+  '<meta name="viewport" content="width=device-width,initial-scale=1">',
+  '<title>' + escapeHtml(name) + '</title>',
+  '<link rel="stylesheet" href="style.css">',
+  '</head>',
+  '<body>',
+  '<header class="site-header"><nav><strong>' + escapeHtml(name) + '</strong><a href="#contact">Contact</a></nav></header>',
+  '<main class="hero">',
+  '<p class="eyebrow">YOUR NEW WEBSITE</p>',
+  '<h1>Build something amazing.</h1>',
+  '<p>This is your starter website. Change the HTML, CSS and JavaScript files to make it yours.</p>',
+  '<button id="helloButton" type="button">Test my website</button>',
+  '<p id="message" aria-live="polite"></p>',
+  '</main>',
+  '<footer id="contact">Add your contact information here.</footer>',
+  '<script src="script.js"><\/script>',
+  '</body>',
+  '</html>'
+].join("\n");
 const starterCss = '*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:#183047;background:#f4f7fb}.site-header{background:#092b52;color:#fff;padding:20px 7%}.site-header nav{display:flex;justify-content:space-between;align-items:center}.site-header a{color:#fff;text-decoration:none}.hero{max-width:850px;margin:12vh auto;padding:35px 24px;text-align:center}.eyebrow{color:#1769a8;font-weight:700;letter-spacing:.15em;font-size:12px}.hero h1{font-size:clamp(36px,7vw,68px);margin:15px 0}.hero p{line-height:1.8;color:#53677b}.hero button{background:#1769a8;color:#fff;border:0;border-radius:6px;padding:14px 22px;font-weight:700;cursor:pointer}footer{text-align:center;padding:28px;background:#092b52;color:#fff}';
 const starterJs = 'const button = document.querySelector("#helloButton");\nif (button) {\n button.addEventListener("click", () => { document.querySelector("#message").textContent = "Your JavaScript is working!"; });\n}\n';
 function escapeHtml(value) {

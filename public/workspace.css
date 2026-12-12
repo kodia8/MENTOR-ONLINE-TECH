@@ -119,3 +119,15 @@
 .deployment-log-line.success span{color:#83d6a5}
 .deployment-log-line.error span{color:#ff9b91}
 @media(max-width:650px){.CodeMirror{height:360px}.CodeMirror-scroll{min-height:360px}.deployment-log-output{height:170px;font-size:10px}.editor-statusbar{font-size:8px}}
+
+
+/* Practical developer tools */
+.devtools-actions,.preview-device-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.devtools-actions .action-btn,.preview-device-actions .action-btn{padding:7px 9px;font-size:9px}
+.preview-device-actions .action-btn.active{background:#1d4262;border-color:#397caf;color:#fff}
+.code-diagnostics{padding:9px 12px;min-height:34px;background:#0d1723;border-top:1px solid #293848;color:#8fa5ba;font:10px/1.6 Consolas,monospace;overflow-wrap:anywhere}
+.code-diagnostics.success{color:#83d6a5}
+.code-diagnostics.error{color:#ff9b91}
+.code-diagnostics.warning{color:#f0ca7a}
+.ide-preview iframe.device-mobile{width:375px;max-width:calc(100% - 20px);height:667px;min-height:500px;flex:none;align-self:center}
+@media(max-width:650px){.devtools-actions{width:100%;padding:0 0 8px}.editor-tabs{flex-wrap:wrap;padding-top:7px}.preview-device-actions .action-btn{padding:7px 8px}}

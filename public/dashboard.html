@@ -48,12 +48,12 @@
         <button class="file-item" type="button" data-file="js"><span class="file-icon js-icon">JS</span> script.js</button>
         <div class="explorer-note">Edit your files here. Changes appear in the preview.</div>
       </aside>
-      <section class="editor-panel ide-editor"><div class="editor-tabs"><div class="code-tabs" role="tablist" aria-label="Project files"><button class="code-tab active" type="button" data-file="html">index.html</button><button class="code-tab" type="button" data-file="css">style.css</button><button class="code-tab" type="button" data-file="js">script.js</button></div><span class="editor-language" id="activeFileLabel">index.html</span></div>
+      <section class="editor-panel ide-editor"><div class="editor-tabs"><div class="code-tabs" role="tablist" aria-label="Project files"><button class="code-tab active" type="button" data-file="html">index.html</button><button class="code-tab" type="button" data-file="css">style.css</button><button class="code-tab" type="button" data-file="js">script.js</button></div><span class="editor-language" id="activeFileLabel">index.html</span><div class="devtools-actions"><button class="action-btn" id="checkCodeBtn" type="button">Check code</button><button class="action-btn" id="downloadFileBtn" type="button">Download file</button></div></div>
         <textarea id="htmlEditor" spellcheck="false" aria-label="HTML code editor" autocapitalize="off" autocomplete="off"></textarea>
-        <div class="editor-statusbar"><span id="editorCursor">Ln 1, Col 1</span><span id="editorLanguage">HTML</span><span>UTF-8</span></div>
+        <div class="editor-statusbar"><span id="editorCursor">Ln 1, Col 1</span><span id="editorLanguage">HTML</span><span>UTF-8</span></div><div id="codeDiagnostics" class="code-diagnostics" role="status" aria-live="polite">Run Check code to validate the active file. Checks do not execute your code.</div>
         <div class="editor-footer"><span>MENTOR CODE EDITOR</span><span>Tab: indent · Ctrl+S: save · Ctrl+Enter: preview</span></div>
       </section>
-      <section class="preview-panel ide-preview"><div class="preview-heading"><span><i class="live-dot"></i> LIVE PREVIEW</span><span>Website view</span></div><iframe id="projectPreview" title="Isolated website preview" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe><div id="publishedDetails" class="published-details" hidden><div><span>PROJECT ID</span><code id="publishedProjectId"></code></div><div><span>LIVE WEBSITE URL</span><a id="publishedUrl" href="#" target="_blank" rel="noopener">Open published website</a></div><button id="copyProjectDetails" class="action-btn" type="button">Copy project details</button></div><p id="publishedLink" class="small-muted" aria-live="polite"></p></section>
+      <section class="preview-panel ide-preview"><div class="preview-heading"><span><i class="live-dot"></i> LIVE PREVIEW</span><div class="preview-device-actions"><button class="action-btn active" type="button" data-device="desktop" aria-pressed="true">Desktop</button><button class="action-btn" type="button" data-device="mobile" aria-pressed="false">Mobile</button></div></div><iframe id="projectPreview" title="Isolated website preview" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe><div id="publishedDetails" class="published-details" hidden><div><span>PROJECT ID</span><code id="publishedProjectId"></code></div><div><span>LIVE WEBSITE URL</span><a id="publishedUrl" href="#" target="_blank" rel="noopener">Open published website</a></div><button id="copyProjectDetails" class="action-btn" type="button">Copy project details</button></div><p id="publishedLink" class="small-muted" aria-live="polite"></p></section>
     </div>
   </section>
 
@@ -99,4 +99,5 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/search/searchcursor.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/search/search.min.js"></script>
 <script type="module" src="/dashboard.js"></script>
+<script src="/devtools.js" defer></script>
 </body></html>

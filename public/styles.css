@@ -6,3 +6,28 @@
 .skip-link:focus{top:12px}
 .whatsapp-float{position:fixed;right:20px;bottom:20px;z-index:20;background:#116b45;color:#fff;padding:12px 17px;border-radius:30px;text-decoration:none;font-size:12px;font-weight:800;box-shadow:0 5px 20px #0002}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+
+/* MENTOR main homepage polish */
+:root{--gold:#d9ad48;--gold-deep:#b88b2d}
+.topbar{position:sticky;top:0;z-index:50;box-shadow:0 5px 24px #081d3608}
+.brand-mark{background:linear-gradient(145deg,#102e50,#06172b);border:1px solid #d9ad4870;box-shadow:0 5px 16px #081d3618}
+.nav-login{background:linear-gradient(120deg,#092b52,#1769a8);border:1px solid #d9ad4880;transition:transform .2s,box-shadow .2s}
+.nav-login:hover,.btn:hover{transform:translateY(-2px);box-shadow:0 9px 22px #081d3620}
+.hero{background:radial-gradient(ellipse at 80% 18%,#e8d5a42b,transparent 35%),linear-gradient(120deg,#f8fafc,#edf3f8)}
+.hero-copy{position:relative}
+.hero-copy:before{content:"";display:block;width:58px;height:3px;background:linear-gradient(90deg,var(--gold),transparent);margin-bottom:22px}
+.hero-panel{border:1px solid #d9ad4860;box-shadow:0 28px 70px #081d3625;position:relative;overflow:hidden}
+.hero-panel:after{content:"";position:absolute;inset:auto -50px -100px auto;width:220px;height:220px;border-radius:50%;background:#d9ad4812;filter:blur(10px);pointer-events:none}
+.feature,.plan{transition:transform .2s,border-color .2s,box-shadow .2s}
+.feature:hover,.plan:hover{transform:translateY(-4px);border-color:#d9ad48;box-shadow:0 15px 35px #081d3610}
+.feature-number,.steps>div>b{color:var(--gold-deep)}
+.feature .status{display:inline-block;margin-top:8px;padding:7px 9px;background:#f1f5f9;border-radius:4px;letter-spacing:.08em}
+.featured{box-shadow:0 12px 35px #1769a812}
+.popular{display:inline-block;background:#f8f1df;padding:6px 8px;border-radius:3px;color:#8c681d}
+.cta{background:radial-gradient(ellipse at 50% 0%,#d9ad481c,transparent 55%),#081d36;border-top:1px solid #d9ad4840}
+.cta .primary{background:linear-gradient(120deg,#d9ad48,#f0cf7a);color:#081d36}
+.skip-link{border:1px solid var(--gold)}
+.whatsapp-float{background:#116b45;transition:transform .2s,box-shadow .2s}
+.whatsapp-float:hover{transform:translateY(-3px);box-shadow:0 9px 24px #116b4540}
+@media(max-width:600px){.topbar{position:sticky}.hero-panel{padding:17px}.code-lines{font-size:11px}.trust-line{gap:12px}.whatsapp-float{right:12px;bottom:12px}}

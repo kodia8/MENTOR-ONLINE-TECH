@@ -35,3 +35,45 @@
 @media(max-width:760px){.account-layout{grid-template-columns:1fr;max-width:590px;gap:24px;padding:25px 18px 35px}.account-intro{display:contents}.studio-scene{grid-row:1;height:340px}.intro-copy{grid-row:2;padding-top:0}.security-note{grid-row:3;margin-top:0}.account-card{grid-row:4;justify-self:stretch;max-width:none}.mentor-lamp{width:63%;left:-4%}.sign-plaque{right:4%;width:57%;top:36%}.intro-copy h1{font-size:39px}.account-footer{gap:12px;flex-wrap:wrap}}
 @media(max-width:480px){.account-topbar{padding:0 15px}.account-topbar .brand{font-size:11px}.account-topbar .brand-mark{width:34px;height:34px}.back-home{font-size:10px}.account-layout{padding:17px 13px 28px}.studio-scene{height:275px;border-radius:12px}.mentor-lamp{width:65%;left:-8%}.sign-plaque{right:3%;width:57%;top:36%;padding:12px 5px}.sign-monogram{font-size:29px}.sign-name{font-size:23px}.sign-subtitle{font-size:12px}.sign-plaque p{font-size:8px}.intro-copy h1{font-size:34px}.account-card{padding:18px;border-radius:13px}.account-form h2{font-size:24px}.card-lock{font-size:6px}.account-footer{padding:16px 13px;font-size:9px}}
 @media(prefers-reduced-motion:reduce){.lamp-head,.lamp-beam,.mentor-lamp{animation:none!important;transition:none!important}}
+
+
+/* Final MENTOR Smart Light refinement */
+.account-body:after{
+  content:"";position:fixed;inset:-30%;pointer-events:none;z-index:0;
+  background:radial-gradient(circle at 18% 32%,#e8b94f12 0,transparent 24%),radial-gradient(circle at 82% 18%,#2389e512 0,transparent 25%);
+  animation:mentor-ambient-drift 22s ease-in-out infinite alternate;
+}
+.account-topbar,.account-layout,.account-footer{position:relative;z-index:1}
+.studio-scene{
+  min-height:455px;
+  background:
+    radial-gradient(ellipse at 49% 63%,#f4bd4d35 0,transparent 38%),
+    linear-gradient(135deg,#10294b 0%,#08162d 52%,#101d32 100%);
+  border-color:#e9bd6555;
+  box-shadow:inset 0 0 90px #0009,0 24px 75px #0007,0 0 34px #d99a2720;
+}
+.studio-scene:before{
+  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.23;
+  background:linear-gradient(115deg,transparent 15%,#f6d98a18 48%,transparent 72%);
+  transform:translateX(-100%);animation:mentor-sweep 9s ease-in-out infinite;
+}
+.mentor-lamp{width:min(72%,455px);left:-5%;filter:drop-shadow(0 15px 18px #000b) drop-shadow(0 0 12px #f2b84428)}
+.lamp-head{filter:drop-shadow(0 0 10px #f6c65c88)}
+.lamp-beam{left:37%;top:100px;width:340px;height:290px;opacity:.88;filter:blur(10px);mix-blend-mode:screen}
+.account-intro.lamp-focus-form .lamp-head{transform:rotate(17deg);filter:drop-shadow(0 0 18px #ffd36e)}
+.account-intro.lamp-focus-form .lamp-beam{opacity:1;transform:rotate(15deg) scaleX(1.1);filter:blur(8px)}
+.account-intro.lamp-focus-form .studio-glow{opacity:1;transform:scale(1.12)}
+.studio-glow{transition:opacity .5s,transform .7s}
+.account-card{border-color:#e9bd6577;box-shadow:0 24px 80px #0009,0 0 0 1px #ffffff0b,0 0 35px #e8b94f20}
+.account-card:before{background:linear-gradient(125deg,#ffe19a66,transparent 22%,transparent 68%,#f4c65b35)}
+.account-form input:not([type=checkbox]){background:linear-gradient(110deg,#ffffff12,#ffffff08);border-color:#9bb7d966}
+.account-form input:focus{border-color:#f1c86a;box-shadow:0 0 0 3px #e8b94f25,0 0 20px #e8b94f20}
+.account-form .btn.primary{background:linear-gradient(105deg,#ffe79b 0%,#efbd4f 45%,#d9911c 100%);border-color:#ffe49a;box-shadow:0 8px 26px #e8ad3440,inset 0 1px #fff8}
+.account-form .btn.primary:hover{box-shadow:0 12px 30px #e8ad3466,inset 0 1px #fff8}
+.account-tab.active{color:#ffe39b;border-color:#f0c15b;text-shadow:0 0 14px #f0c15b33}
+.account-form input:focus-visible,.account-tab:focus-visible,.password-toggle:focus-visible,.text-action:focus-visible,.back-home:focus-visible{outline:2px solid #ffe08a;outline-offset:3px}
+@keyframes mentor-ambient-drift{from{transform:translate3d(-1%,0,0) rotate(0deg)}to{transform:translate3d(1%,1%,0) rotate(2deg)}}
+@keyframes mentor-sweep{0%,35%{transform:translateX(-100%)}70%,100%{transform:translateX(100%)}}
+@media(max-width:760px){.studio-scene{min-height:330px}.mentor-lamp{width:69%;left:-7%}}
+@media(max-width:480px){.studio-scene{min-height:275px}.mentor-lamp{width:68%;left:-9%}}
+@media(prefers-reduced-motion:reduce){.account-body:after,.studio-scene:before{animation:none!important}}

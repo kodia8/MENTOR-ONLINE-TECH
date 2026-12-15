@@ -4,47 +4,101 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Sign in or create your MENTOR ONLINE TECH account.">
+  <meta name="theme-color" content="#06152f">
   <title>Customer Access | MENTOR ONLINE TECH</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/account.css">
 </head>
 <body class="account-body">
 <a class="skip-link" href="#account-main">Skip to account form</a>
 <header class="topbar account-topbar">
-  <a class="brand" href="/"><span class="brand-mark">M</span><span>MENTOR <b>ONLINE TECH</b><small>BUILD. LAUNCH. GROW.</small></span></a>
+  <a class="brand" href="/" aria-label="MENTOR ONLINE TECH home"><span class="brand-mark">M</span><span>MENTOR <b>ONLINE TECH</b><small>BUILD. LAUNCH. GROW.</small></span></a>
   <a class="back-home" href="/">Back to website</a>
 </header>
 <main class="account-layout" id="account-main">
-  <section class="account-intro">
-    <span class="eyebrow">YOUR DIGITAL WORKSPACE</span>
-    <h1>One account.<br><em>More possibilities.</em></h1>
-    <p>Create your MENTOR account to prepare for managing websites, domains and digital projects in one place.</p>
+  <section class="account-intro" aria-label="MENTOR brand introduction">
+    <div class="studio-scene">
+      <div class="studio-glow"></div>
+      <div class="lamp-beam" aria-hidden="true"><i></i><i></i><i></i></div>
+      <svg class="mentor-lamp" id="mentorLamp" viewBox="0 0 470 570" role="img" aria-labelledby="lampTitle lampDesc">
+        <title id="lampTitle">MENTOR golden spotlight lamp</title>
+        <desc id="lampDesc">A large black and gold adjustable desk lamp shining warm golden light over the MENTOR sign.</desc>
+        <defs>
+          <linearGradient id="metalGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0a6"/><stop offset=".25" stop-color="#d99a27"/><stop offset=".52" stop-color="#fff0a0"/><stop offset=".78" stop-color="#9c5b12"/><stop offset="1" stop-color="#f8cf65"/></linearGradient>
+          <linearGradient id="lampBlack" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#465064"/><stop offset=".28" stop-color="#111827"/><stop offset=".68" stop-color="#020713"/><stop offset="1" stop-color="#394153"/></linearGradient>
+          <linearGradient id="lampInner" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fffbdc"/><stop offset="1" stop-color="#f4b83f"/></linearGradient>
+          <filter id="lampShadow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="7"/></filter>
+        </defs>
+        <ellipse cx="210" cy="535" rx="142" ry="18" fill="#000" opacity=".42" filter="url(#lampShadow)"/>
+        <path d="M185 492 L185 415 L118 287 L83 220" fill="none" stroke="#050914" stroke-width="30" stroke-linecap="round"/>
+        <path d="M185 492 L185 415 L118 287 L83 220" fill="none" stroke="url(#metalGold)" stroke-width="8" stroke-linecap="round"/>
+        <path d="M83 220 L215 103" fill="none" stroke="#050914" stroke-width="27" stroke-linecap="round"/>
+        <path d="M83 220 L215 103" fill="none" stroke="url(#metalGold)" stroke-width="7" stroke-linecap="round"/>
+        <path d="M185 415 L118 287 M83 220 L215 103" stroke="#f6d47a" stroke-width="2" opacity=".8"/>
+        <g class="lamp-joint"><circle cx="83" cy="220" r="24" fill="url(#lampBlack)" stroke="url(#metalGold)" stroke-width="5"/><circle cx="83" cy="220" r="8" fill="url(#metalGold)"/></g>
+        <circle cx="118" cy="287" r="17" fill="url(#lampBlack)" stroke="url(#metalGold)" stroke-width="4"/>
+        <circle cx="185" cy="415" r="19" fill="url(#lampBlack)" stroke="url(#metalGold)" stroke-width="4"/>
+        <g class="lamp-head">
+          <path d="M205 103 L266 34" stroke="#090f1d" stroke-width="25" stroke-linecap="round"/>
+          <path d="M205 103 L266 34" stroke="url(#metalGold)" stroke-width="7" stroke-linecap="round"/>
+          <path d="M225 16 Q290 -10 347 28 L390 107 Q325 150 247 123 L207 72 Q204 35 225 16Z" fill="url(#lampBlack)" stroke="url(#metalGold)" stroke-width="5"/>
+          <path d="M213 73 Q297 113 390 107 L376 128 Q289 155 229 120Z" fill="#050a15" stroke="#d99e35" stroke-width="3"/>
+          <path d="M228 80 Q300 116 379 111 L369 124 Q296 142 238 116Z" fill="url(#lampInner)"/>
+          <path d="M240 26 Q280 4 322 22" fill="none" stroke="#fff0b4" stroke-width="3" opacity=".55"/>
+          <circle cx="267" cy="34" r="16" fill="url(#lampBlack)" stroke="url(#metalGold)" stroke-width="4"/>
+        </g>
+        <path d="M128 510 Q210 490 292 510 L322 535 Q210 556 98 535Z" fill="url(#lampBlack)" stroke="url(#metalGold)" stroke-width="5"/>
+        <path d="M111 530 Q210 547 309 530" fill="none" stroke="#fff0a6" stroke-width="3" opacity=".75"/>
+        <text x="210" y="528" fill="#f8d16a" font-size="14" font-family="Manrope, sans-serif" font-weight="800" text-anchor="middle" letter-spacing="2">MENTOR</text>
+      </svg>
+      <div class="sign-plaque">
+        <div class="sign-monogram"><span>M</span><b>✦</b></div>
+        <div class="sign-name">MENTOR</div>
+        <div class="sign-subtitle">ONLINE TECH</div>
+        <div class="sign-rule"></div>
+        <p>Innovative Solutions for a Digital World</p>
+      </div>
+      <div class="studio-floor" aria-hidden="true"></div>
+    </div>
+    <div class="intro-copy">
+      <span class="eyebrow">YOUR DIGITAL WORKSPACE</span>
+      <h1>Build boldly.<br><em>Bring ideas to light.</em></h1>
+      <p>One secure place to create, manage and grow your digital projects.</p>
+      <div class="studio-pills"><span>WEBSITE BUILDER</span><span>AI ASSISTANCE</span><span>SECURE WORKSPACE</span></div>
+    </div>
     <div class="security-note"><span class="security-symbol">01</span><div><strong>Email confirmation</strong><small>New accounts must confirm their email address. SMS two-step verification will be added after an SMS provider is configured.</small></div></div>
   </section>
-  <section class="account-card">
-    <div class="account-tabs" role="tablist">
-      <button class="account-tab active" type="button" data-tab="login">Sign in</button>
-      <button class="account-tab" type="button" data-tab="register">Create account</button>
+  <section class="account-card" aria-label="Account access">
+    <div class="card-brandline"><span class="card-brand-dot"></span><span>MENTOR SECURE ACCESS</span><span class="card-lock">ENCRYPTED SESSION</span></div>
+    <div class="account-tabs" role="tablist" aria-label="Account options">
+      <button class="account-tab active" type="button" data-tab="login" role="tab" aria-selected="true">Sign in</button>
+      <button class="account-tab" type="button" data-tab="register" role="tab" aria-selected="false">Create account</button>
     </div>
     <div id="notice" class="account-notice" role="status" aria-live="polite">Connecting securely...</div>
     <p id="planNotice" class="plan-notice hidden"></p>
     <form id="loginForm" class="account-form">
-      <h2>Welcome back</h2><p>Sign in to your customer workspace.</p>
+      <div class="form-avatar" aria-hidden="true">M</div>
+      <h2>Welcome back</h2><p>Sign in to access your digital workspace.</p>
       <label for="loginEmail">Email address</label><input id="loginEmail" name="email" type="email" autocomplete="username" placeholder="you@example.com" required>
       <label for="loginPassword">Password</label><div class="password-wrap"><input id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required minlength="12"><button class="password-toggle" type="button" data-toggle="loginPassword">Show</button></div>
-      <button class="text-action" id="forgotPassword" type="button">Forgot password?</button>
-      <button class="text-action" id="resendConfirmation" type="button">Resend confirmation email</button>
-      <button class="btn primary full" type="submit">Continue securely</button>
-      <p class="form-foot">Use the email address you confirmed during registration.</p>
+      <div class="form-actions"><button class="text-action" id="forgotPassword" type="button">Forgot password?</button><button class="text-action" id="resendConfirmation" type="button">Resend confirmation</button></div>
+      <button class="btn primary full" type="submit">Sign in securely <span aria-hidden="true">→</span></button>
+      <p class="form-foot">Your workspace is protected by secure account authentication.</p>
     </form>
     <form id="resetForm" class="account-form hidden">
+      <div class="form-avatar" aria-hidden="true">M</div>
       <h2>Set a new password</h2><p>Choose a new password for your account.</p>
       <label for="newPassword">New password</label><div class="password-wrap"><input id="newPassword" type="password" autocomplete="new-password" minlength="12" required><button class="password-toggle" type="button" data-toggle="newPassword">Show</button></div>
       <label for="newPasswordConfirm">Confirm new password</label><div class="password-wrap"><input id="newPasswordConfirm" type="password" autocomplete="new-password" minlength="12" required><button class="password-toggle" type="button" data-toggle="newPasswordConfirm">Show</button></div>
       <button class="btn primary full" type="submit">Update password</button>
     </form>
     <form id="registerForm" class="account-form hidden">
-      <h2>Create your account</h2><p>Use an email address and mobile number you can access.</p>
+      <div class="form-avatar" aria-hidden="true">M</div>
+      <h2>Create your account</h2><p>Start building with MENTOR ONLINE TECH.</p>
       <label for="fullName">Full name</label><input id="fullName" name="fullName" type="text" autocomplete="name" placeholder="Your full name" required maxlength="100">
       <label for="registerEmail">Email address</label><input id="registerEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
       <label for="phone">Mobile number</label><input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="+2547XXXXXXXX" pattern="\\+254[17][0-9]{8}" required>
@@ -52,12 +106,11 @@
       <label for="registerPassword">Create password</label><div class="password-wrap"><input id="registerPassword" name="password" type="password" autocomplete="new-password" placeholder="At least 12 characters" required minlength="12"><button class="password-toggle" type="button" data-toggle="registerPassword">Show</button></div><div class="password-meter" aria-live="polite"><span id="passwordStrength">Password strength: not entered</span><div class="strength-track"><i id="strengthBar"></i></div></div>
       <label for="confirmPassword">Confirm password</label><div class="password-wrap"><input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" placeholder="Enter password again" required minlength="12"><button class="password-toggle" type="button" data-toggle="confirmPassword">Show</button></div>
       <label class="terms"><input type="checkbox" required> <span>I agree to the <a href="/terms" target="_blank" rel="noopener">Terms</a> and have read the <a href="/privacy" target="_blank" rel="noopener">Privacy Notice</a>.</span></label>
-      <button class="btn primary full" type="submit">Create account</button>
+      <button class="btn primary full" type="submit">Create account <span aria-hidden="true">→</span></button>
     </form>
     <p class="account-disclaimer">Email registration and sign-in are connected to Supabase. SMS verification, payments, domain orders and hosting are not active yet.</p>
   </section>
 </main>
 <footer class="account-footer"><span>© <span id="year"></span> MENTOR ONLINE TECH</span><span><a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></span><a href="https://wa.me/254717219226" target="_blank" rel="noopener">WhatsApp support</a></footer>
 <script type="module" src="/account.js"></script>
-</body>
-</html>
+</body></html>
